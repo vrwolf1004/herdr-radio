@@ -90,24 +90,29 @@ export default class RadioView extends View {
       .border(3).border_color(active ? C.amber : C.brass).bg(C.bakelite).text_color(C.cream).text_size(16)
       .shadow_md().on_click(onClick).child(label);
     const scale = Array.from({ length: 19 }, (_, i) => div().w(1).h(i % 3 === 0 ? 14 : 8).bg(C.ink).opacity(0.7));
-    return v_flex()
+    // Needle moves along the dial to the current channel's position (left when stopped).
+    const span = 440;
+    const pos = this.stations.length > 1 && this.index != null ? (this.index / (this.stations.length - 1)) * span : 0;
+    const needle = div().id("herdr-radio-needle").absolute().top(40).left(pos + 14).w(2).h(56).rounded(1)
+      .bg(C.needle).opacity(on ? 1 : 0.55).shadow_md();
+    const card = v_flex()
       .id("herdr-radio").relative()
       .track_focus(this.handle)
       .on_key_down((e) => { if (e.key === "escape") return this.chOpen ? (this.chOpen = false, cx.notify()) : closeOverlay(props().overlay); })
-      .size_full().min_h(0).p(12).gap(12).bg(C.wood).text_size(12)
+      .w(360).h(370).flex_none().p(12).gap(12).rounded(14).bg(C.wood).text_size(12).shadow_md()
       .child(h_flex().items_center().justify_between()
         .child(div().text_color(C.brass).font_bold().text_size(13).child("HERDR"))
         .child(div().text_color(C.cream).text_size(11).child("Radio")))
-      .child(v_flex().p(12).gap(8).rounded(10).bg(C.cream).border(3).border_color(C.brassDark)
+      .child(v_flex().relative().p(12).gap(8).rounded(10).bg(C.cream).border(3).border_color(C.brassDark)
         .child(h_flex().justify_between().items_center()
           .child(div().text_color(C.ink).text_size(10).font_bold().child("88 · 108 MHz"))
           .child(div().px(8).h(18).rounded(9).flex().items_center().text_size(10).font_bold()
             .bg(on ? C.amber : C.ink + "22").text_color(on ? C.ink : C.ink + "88")
             .child("ON AIR")))
         .child(h_flex().h(28).items_end().justify_between().children(scale))
-        .child(div().h(2).bg(C.needle).opacity(on ? 1 : 0.35))
         .child(div().text_color(C.ink).font_bold().text_size(14).truncate().child(name))
-        .child(div().text_color(C.ink).opacity(0.7).text_size(10).truncate().child(this.status)))
+        .child(div().text_color(C.ink).opacity(0.7).text_size(10).truncate().child(this.status))
+        .child(needle))
       .child(v_flex().p(10).gap(10).rounded(10).bg(C.woodDark).border(1).border_color(C.brassDark)
         .child(div().h(14).rounded(4).bg(C.ink).opacity(0.6))
         .child(h_flex().gap(14).justify_center()
@@ -146,6 +151,8 @@ export default class RadioView extends View {
                   .child(div().flex_1().min_w(0).text_color(active ? C.amber : C.cream).child(s.name));
               })))))
       ] : []);
+    // Fixed-size card, centred in whatever pane the mod is shown in.
+    return v_flex().size_full().items_center().justify_center().bg(theme().popover).child(card);
   }
 }
 
