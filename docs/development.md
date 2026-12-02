@@ -14,7 +14,6 @@ herdr-radio/
 ├── src/
 │   ├── radio.py                 명령(ensure, host, start, stop, menu, status, play)과 host 루프, Radio Browser 검색, 재생
 │   ├── genres.json              메뉴의 장르별 추천 방송 (config.json의 genres가 있으면 그것을 씀)
-│   ├── herdr_api.py             herdr CLI와 socket 호출 (feedbag의 파일을 가져온 사본)
 │   ├── i18n.py                  언어 결정과 t(key, **values)
 │   └── locales/<언어>.json      화면 문구 (en, ko, ru, fr, es, de, ja)
 ├── tests/
@@ -34,7 +33,7 @@ python -m unittest discover -s tests
 1. 플러그인 폴더에서 문법을 먼저 확인합니다. Windows는 `python`, Linux/macOS는 `python3`을 씁니다.
 
    ```sh
-   python -X utf8 -m py_compile src/radio.py src/herdr_api.py src/i18n.py
+   python -X utf8 -m py_compile src/radio.py src/i18n.py
    ```
 
 2. 메뉴를 직접 띄워 봅니다. herdr 안의 pane에서 실행해야 herdr CLI가 응답합니다.

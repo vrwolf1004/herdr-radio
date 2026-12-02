@@ -29,7 +29,7 @@ play ── detached mpv (--title=herdr-radio) ── pane 과 무관하게 계�
 
 `herdr-dock`은 feedbag과 같은 공용 workspace입니다. 자리 배정과 정리는 `herdr-dock-grid` 공용 모듈을 씁니다(feedbag의 `architecture.md` "herdr-dock 공용 규칙" 참고).
 
-> `herdr-dock-grid` 연결은 선택입니다. 설치되어 있지 않아도 이 플러그인의 `src/dock_layout.py` 복사본으로 똑같이 동작합니다(기능은 복사본 기준, 여러 워크스페이스·관리 기능은 설치본에서만).
+> `herdr-dock-grid` 연결은 필수입니다. `herdr plugin link <herdr-dock-grid 경로>`로 링크해야 하며, 링크되어 있지 않으면 안내 메시지와 함께 종료합니다. 이 플러그인에는 `dock_layout.py`, `herdr_api.py` 복사본이 없습니다.
 
 1. 시작할 때 `ensure_dock_pane("herdr-radio", cwd)`로 자기 pane을 받습니다. 없으면 워크스페이스를 만들고, 빈 자리가 없으면 격자로 나눕니다.
 2. 같은 pane에서 `menu`를 실행합니다. menu가 host 스레드를 함께 띄우고, 그 스레드가 `pane.report_agent`로 `radio` 가짜 agent를 등록합니다. agent 등록은 pane 셸의 자식 프로세스가 있어야 유지되므로 host를 pane 밖에 두면 안 됩니다.
@@ -102,7 +102,7 @@ Windows 파이프 경로를 확인하는 방법: 실제로 `\\.\pipe\...` 형식
 | --- | --- |
 | `src/radio.py` | 명령(ensure, host, start, stop, menu, status, play), host 루프, Radio Browser 검색, 재생 |
 | `src/genres.json` | 메뉴의 장르별 추천 방송 (`config.json`의 `genres`가 있으면 그것을 씀) |
-| `src/herdr_api.py` | herdr CLI와 socket 호출. feedbag의 파일을 가져온 사본입니다 |
+| `herdr-dock-grid/src/herdr_api.py` | herdr CLI와 socket 호출. 링크된 herdr-dock-grid 의 공용 모듈을 씁니다(복사본 없음) |
 | `config.example.json` | 방송국 설정 예시 |
 | `herdr-plugin.toml` | 플랫폼별 startup, hook, 액션, pane 선언 |
 

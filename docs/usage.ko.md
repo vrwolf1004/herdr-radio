@@ -12,7 +12,10 @@ herdr plugin install vrwolf1004/herdr-radio
 
 ```sh
 herdr plugin link C:/work/app/herdr-radio
+herdr plugin link C:/work/app/herdr-dock-grid
 ```
+
+도크 배치 코드는 링크된 `herdr-dock-grid`에서 가져오므로 함께 링크해야 합니다. 링크되어 있지 않으면 링크하라는 안내와 함께 종료합니다.
 
 - Python 3.8 이상 (표준 라이브러리만 사용)
 - mpv 또는 ffplay

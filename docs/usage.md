@@ -12,7 +12,10 @@ For development from a local copy, use `link`:
 
 ```sh
 herdr plugin link C:/work/app/herdr-radio
+herdr plugin link C:/work/app/herdr-dock-grid
 ```
+
+The dock code comes from the linked `herdr-dock-grid`, so link it too. Without it the plugin exits with a message asking you to link it.
 
 - Python 3.8 or later (standard library only)
 - mpv or ffplay
