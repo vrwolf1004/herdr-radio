@@ -10,6 +10,7 @@
   - 결과: 재생하지 않아도 `▶ 재생 중`으로 보이고, `stop`이 host 프로세스에 SIGTERM을 보내 블록이 사라질 수 있습니다.
   - 고칠 방향: 플레이어 이름(`mpv`, `ffplay`)으로 먼저 거르고, 마커는 `--title`처럼 플레이어 인자에만 씁니다. Windows 쪽 필터와 맞춥니다.
   - 확인 방법: Linux 또는 macOS에서 `start` 후 `stop`을 실행해 host가 살아 있는지 봅니다.
+  - 처리: 실행 파일 이름과 마커 인자만 맞추고(`PLAYER_PATTERNS`), 외부 명령에는 5초 제한을 둡니다 (`tests/test_radio.py`).
 
 - [x] **검색 응답 오류가 메뉴를 멈춤**
   - `api_get`은 `OSError`만 잡습니다. 응답이 JSON이 아니면 `json.load`가 `ValueError`를 던지고, `menu`의 `RuntimeError` 처리에 걸리지 않아 pane이 종료됩니다.
@@ -30,7 +31,7 @@
 - [x] **조회와 재생 확인을 같은 루프에서 처리**
   - 처리: 재생 확인과 agent 등록은 워커 스레드가 맡고, 1초 루프는 heartbeat와 토큰 갱신만 합니다.
   - host 루프에서 `search`는 쓰지 않지만, 재생 상태 확인과 `workspace.list`/`pane.list` 호출이 1초 루프 안에 있습니다. 사용량 블록 개발 때 확인된 "루프가 멈추면 애니메이션이 멈춤"과 같은 문제입니다.
-  - 고칠 방향: 프로세스 확인을 5초 주기에서 스레드로 옮깁니다.
+  - 처리: 재생 확인과 agent 등록은 워커 스레드(`Host.worker`)가 맡습니다.
 
 ## 기능
 
@@ -44,7 +45,6 @@
 
 - [ ] **라이선스 정하기**: README가 "미정"입니다. `herdr_api.py`가 MIT 코드를 가져왔으므로 MIT 등 호환되는 라이선스를 정하고 `LICENSE` 파일을 추가합니다.
 - [x] **`.gitattributes` 추가**: 커밋마다 줄바꿈 경고가 납니다. `* text=auto eol=lf`를 넣습니다. feedbag 저장소의 같은 항목과 맞춥니다.
-- [x] **버전 올리기**: 현재 `herdr-plugin.toml`의 `version`은 0.6.1입니다 (`PLUGIN_VERSION` 과 같음, 테스트가 확인).
 - [x] **README에 `docs/` 링크 추가**: 설치 방법은 README, 설정과 사용법은 `docs/usage.md`(영문)와 `docs/usage.ko.md`(한국어)로 나눕니다.
 - [x] **GitHub 저장소 설정**: topic `herdr-plugin`과 설명이 이미 있는 것을 GitHub API로 확인했습니다.
 
@@ -56,8 +56,6 @@
 
 ## 테스트
 
-- [x] **프로세스 탐색을 실행 파일 기준으로 제한하고 시간 제한 추가** (`PLAYER_PATTERNS`는 mpv·ffplay 실행 파일과 마커 인자만 맞추고, 모든 외부 명령에 5초 제한을 둠. `tests/test_radio.py`)
-  - Unix `pgrep -f`는 명령행 문자열만으로 다른 프로세스를 찾을 수 있고, OS별 탐색 명령에 명시적 timeout이 없다. 실행 파일 식별과 시간 초과 테스트를 추가한다.
 - [ ] **저장 PID의 프로세스 재사용 방지 (확인 필요)**
   - PID가 재사용되면 다른 프로세스를 재생 중으로 오인하거나 중지할 수 있다. 실행 파일/명령 식별을 함께 저장하는 방안을 재현 테스트 후 결정한다.
 
@@ -70,4 +68,54 @@
 
 - [x] **ensure 가 heartbeat 만 보고 일찍 끝남** (pane 이 있는지도 확인하도록 고쳤다. `PaneAliveTest`. 살아 있는 블록에 다시 실행해도 pane 이 늘지 않음을 확인했다): `cmd_ensure`는 heartbeat 가 살아 있으면 바로 끝난다. pane 을 닫은 뒤 10초 안에 다시 실행하면 블록이 올라오지 않았다. 고칠 방향: pane 이 실제로 있는지도 확인하고, host 가 끝날 때 heartbeat 를 지운다. 확인: pane 을 닫고 바로 `ensure` 를 실행.
 - [ ] **블록을 빼는 명령이 없음**: `stop` 은 재생만 멈추고 블록은 그대로 둔다. 블록 제거 명령을 추가할지 정한다.
-- [ ] **pane 을 닫을 때 재생 정리 확인 필요**: host 가 끝나도 mpv 가 남는지 확인하고, 남으면 정리 방법을 정한다.
+- [ ] **pane 을 닫을 때 재생 정리 확인 필요**: host 가 끝나도 mpv 가 남는지 확인하고, 남으면 정리 방법을 정한다. host 가 일찍 끝나는 경우는 아래 "host 스레드가 끝나면" 항목과 함께 본다.
+
+## 소스 분석 (2026-12-02)
+
+코드를 읽어 찾은 항목입니다. "확인됨"은 코드에서 직접 본 내용이고, "확인 필요"는 실행해 보지 않은 추정입니다. 위에 있을수록 먼저 할 일입니다.
+
+- [ ] **방송 저장이 config.json 을 덮어씀 (확인됨)**: `save_station` (`src/radio.py:781`)
+  - `stations` 가 목록이 아니면 `data` 를 `{"stations": []}` 로 바꿔서, `genres` 만 있는 config.json 에 방송을 저장하면 장르 설정이 사라집니다.
+  - JSON 이 깨져 있으면 `data = {}` 로 바꿔 파일 전체를 새로 씁니다. 사용자가 쉼표 하나만 고치면 되는 파일을 날립니다.
+  - 고칠 방향: 기존 dict 를 그대로 두고 `stations` 만 고칩니다. 파일을 읽지 못하면 저장을 거부하고 메시지를 보입니다. 쓸 때는 `State.write` 처럼 임시 파일을 거쳐 바꿉니다.
+  - 확인: `genres` 만 있는 config.json 과 깨진 config.json 으로 `a 1` 을 실행해 파일 내용을 비교. 테스트는 아직 없습니다.
+
+- [ ] **검색 응답이 목록이 아니면 메뉴가 종료될 수 있음 (확인 필요)**: `search` (`src/radio.py:257`). JSON 이 아닌 응답은 위 "검색 응답 오류가 메뉴를 멈춤" 항목에서 처리했고, 이 항목은 JSON 이지만 목록이 아닌 경우만 다룹니다.
+  - 응답이 JSON 이지만 목록이 아니면(예: `{"error": ...}`) `for station in stations` 가 문자열 키를 돌고 `station.get` 에서 `AttributeError` 가 납니다. `search_and_pick` 은 `RuntimeError` 만 잡으므로 pane 이 끝납니다.
+  - 고칠 방향: `isinstance(stations, list)` 를 확인해 아니면 `RuntimeError` 로 바꿉니다.
+  - 확인: `api_get` 을 가짜 dict 응답으로 바꾸고 `k` 검색을 실행. `tests/test_search_errors.py` 에 같은 경우를 추가합니다.
+
+- [ ] **Windows 에서 mpv 응답 대기에 시간 제한이 없음 (확인 필요)**: `send_mpv` (`src/radio.py:453`)
+  - Unix 는 소켓에 2초 제한이 있지만, Windows 파이프 경로는 `readline()` 이 무한정 기다립니다. mpv 가 멈추면 `volume-up` 액션이 끝나지 않습니다.
+  - 고칠 방향: 읽기를 스레드에서 하고 2초 뒤에는 `None` 을 돌려줍니다. 또는 파이프를 overlapped 로 엽니다.
+  - 확인: mpv 를 `SuspendThread` 등으로 멈춘 뒤 `volume-up` 실행 시간을 잽니다.
+
+- [ ] **host 스레드가 끝나면 두 번째 메뉴가 같은 pane 에 뜰 수 있음 (확인 필요)**: `Host.run` (`src/radio.py:696`), `cmd_ensure` (`src/radio.py:604`)
+  - herdr 소켓 실패가 10번 쌓이면 host 스레드가 끝나고 heartbeat 가 지워집니다. 메뉴 프로세스는 계속 살아 있습니다.
+  - 그 뒤 `ensure` 가 실행되면 `host_alive()` 가 거짓이고 pane 은 살아 있으므로 `pane run` 으로 메뉴 명령을 한 번 더 보냅니다. 두 메뉴가 같은 입력을 나눠 받을 수 있습니다.
+  - 고칠 방향: host 가 끝나면 메뉴도 끝내거나, `ensure` 가 pane 안의 프로세스 존재를 먼저 확인하게 합니다.
+  - 확인: herdr 소켓을 막아 host 를 끊은 뒤 `ensure` 를 두 번 실행하고 pane 프로세스 수를 셉니다.
+
+- [ ] **worker 스레드가 예외로 조용히 멈춤 (확인 필요)**: `Host.worker` (`src/radio.py:686`)
+  - `except OSError` 만 잡습니다. `keep_at_bottom` 의 `w["workspace_id"]` 같은 `KeyError` 가 나면 워커가 죽고, 메인 루프는 heartbeat 를 계속 써서 살아 있는 것으로 보입니다. 재생 상태와 agent 등록이 그 뒤로 멈춥니다.
+  - 고칠 방향: 루프 안에서 `Exception` 을 잡아 `write_host_log` 에 남기고 계속 돕니다.
+
+- [ ] **모드(`herdr-app/mods/herdr-radio/main.js`)가 CLI 와 상태를 공유하지 않음 (확인됨)**
+  - 모드는 mpv 를 직접 띄우고 `player.pid`, `station.json`, `last_end` 를 쓰지 않습니다. 그래서 모드로 튼 방송은 CLI 와 도크에서 `정지`로 보입니다.
+  - mpv 실행 인자에 `--input-ipc-server` 가 없어 모드로 튼 방송은 볼륨 조절이 안 됩니다.
+  - `ROOT = "C:/work/app/herdr-radio"` 가 하드코딩되어 있어 다른 PC 에서는 설정과 장르 파일을 못 찾습니다.
+  - 고칠 방향: 모드가 `python src/radio.py start` / `stop` 을 부르게 바꿉니다. 그러면 상태 파일과 볼륨이 한 경로로 맞습니다. `ROOT` 는 플러그인 설치 경로(`installed_plugin_path`)에서 얻습니다.
+
+- [ ] **Linux/macOS 메뉴가 재생 상태를 갱신하지 않음 (확인됨)**: `read_line_animated` (`src/radio.py:1015`)
+  - 비 Windows 는 `input()` 을 쓰므로 입력을 기다리는 동안 카세트와 재생 상태가 바뀌지 않습니다. 재생이 끝나도 화면은 `▶ PLAY` 로 남습니다.
+  - 고칠 방향: `select` 로 stdin 을 짧게 기다리며 같은 그리기 루프를 쓰거나, 그리기 스레드를 따로 둡니다. 낮은 우선순위입니다.
+
+- [ ] **방송 목록 화면의 그리기 경로가 파일을 자주 읽음 (확인 필요)**: `station_menu.draw` (`src/radio.py:965`)
+  - 0.25초마다 `is_playing` 과 `last_station` 을 직접 부릅니다. `menu` 가 쓰는 `playing_cache` 와 같은 방식으로 맞춥니다. 낮은 우선순위입니다.
+
+- [ ] **테스트가 없는 핵심 동작**: `tests/` 에 `save_station`, `step_list` / `cmd_step`(순환 이동), `cmd_volume`, `send_mpv`, `is_playing` 의 Windows 경로에 대한 테스트가 없습니다.
+  - 위 "설정 덮어쓰기" 와 "볼륨 대기" 항목을 고칠 때 같이 추가합니다.
+
+- [ ] **죽은 코드와 무제한 로그 정리 (확인됨, 낮음)**
+  - `Host.run` 의 `self.state.remove("starting")` 는 아무도 `starting` 파일을 쓰지 않습니다. 지웁니다.
+  - `write_host_log` 는 `host.log` 를 계속 덧붙이기만 합니다. 일정 크기(예: 256KB)를 넘으면 `host.log.1` 로 옮깁니다.
