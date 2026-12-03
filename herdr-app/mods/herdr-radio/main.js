@@ -99,7 +99,7 @@ export default class RadioView extends View {
       .id("herdr-radio").relative()
       .track_focus(this.handle)
       .on_key_down((e) => { if (e.key === "escape") return this.chOpen ? (this.chOpen = false, cx.notify()) : closeOverlay(props().overlay); })
-      .w(360).h(370).flex_none().p(12).gap(12).rounded(14).bg(C.wood).text_size(12).shadow_md()
+      .w(360).p(12).gap(12).rounded(14).bg(C.wood).text_size(12).shadow_md()
       .child(h_flex().items_center().justify_between()
         .child(div().text_color(C.brass).font_bold().text_size(13).child("HERDR"))
         .child(h_flex().gap(8).items_center()
