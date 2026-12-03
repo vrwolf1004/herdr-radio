@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "herdr-radio",
+  "overlay": { "kind": "popup", "width": 360, "height": 370 },
+  "palette": [
+    { "title": "herdr-radio: open", "command": "mod.open", "args": { "name": "herdr-radio" }, "words": "herdr-radio herdr-radio" }
+  ]
+}
