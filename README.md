@@ -34,7 +34,7 @@ Radio menu (main screen):
 ╰────────────────────────────────────────────────────╯
 ```
 
-Press `Ctrl+H` to open the help popup over the list. Press `Ctrl+H` again to close it:
+Press `Ctrl+H` to open the help popup over the list. Press `Esc` to close it:
 
 ```text
         ╭──────────────────────────────────────╮
@@ -42,7 +42,7 @@ Press `Ctrl+H` to open the help popup over the list. Press `Ctrl+H` again to clo
         ├──────────────────────────────────────┤
         │ [number] genre   [s] stop            │
         │ [k keyword] search   [t] theme       │
-        │ [l] language   [Ctrl+C] quit         │
+        │ [l] language   [Ctrl+Q] quit         │
         ╰──────────────────────────────────────╯
 ```
 
@@ -61,8 +61,9 @@ Type the key and press Enter.
 | `k keyword` | Search Radio Browser |
 | `t` | Next theme: phosphor green → amber → terminal default (saved) |
 | `l` | Next language: system → en → ko → ru → fr → es → de → ja → system (saved) |
-| `Ctrl+H` | Show or hide the help popup (Windows, when the input line is empty) |
-| `Ctrl+C` | Quit the menu |
+| `Ctrl+H` | Open the help popup (Windows, when the input line is empty) |
+| `Esc` | Close the help popup |
+| `Ctrl+Q` | Quit the menu (answer `y` to confirm) |
 
 ## Installation
 

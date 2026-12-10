@@ -1,9 +1,16 @@
 // herdr-app view for herdr-radio: pick a station to play it with mpv, stop, see status.
 // Stations come from the plugin's config.json (APPDATA), else config.example.json in this repo.
 
-import { View, div } from "gpui-kit";
+import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, readTextFile, theme, props, closeOverlay } from "herdr";
+import { exec, readTextFile, theme, props, openOverlay } from "herdr";
+
+// Ctrl+Q and ✕ ask before closing this window (the shipped confirm mod runs the close on Enter). Esc only closes the channel list.
+function svgOf(path, size, color) {
+  return div().text_color(color).flex().items_center().justify_center().child(svg(path).size(size));
+}
+
+const askClose = () => openOverlay({ mod: "confirm", kind: "dialog", props: { title: "Close this window?", detail: "Enter closes it. Esc keeps it open.", command: { name: "overlay.close", args: { id: props().overlay } } } });
 
 // Where the herdr-radio repo is cloned. Change this to your own path.
 const ROOT = "C:/work/app/herdr-radio";
@@ -96,15 +103,20 @@ export default class RadioView extends View {
     const pos = this.stations.length > 1 && this.index != null ? (this.index / (this.stations.length - 1)) * span : 0;
     const needle = div().id("herdr-radio-needle").absolute().top(40).left(pos + 14).w(2).h(56).rounded(1)
       .bg(C.needle).opacity(on ? 1 : 0.55).shadow_md();
+    const closeBtn = () => div().id("herdr-radio-close").size(26).flex().items_center().justify_center().rounded(7)
+      .border(1).border_color(C.brassDark).bg(C.woodDark).hover((el) => el.bg(C.brassDark)).cursor_pointer()
+      .on_click(() => askClose()).tooltip("Close")
+      .child(svgOf("icons/lucide/x.svg", 13, C.cream));
     const card = v_flex()
       .id("herdr-radio").relative()
       .track_focus(this.handle)
-      .on_key_down((e) => { if (e.key === "escape") return this.chOpen ? (this.chOpen = false, cx.notify()) : closeOverlay(props().overlay); })
+      .on_key_down((e) => { if (e.key === "escape" && this.chOpen) return (this.chOpen = false, cx.notify()); if (e.keystroke === "ctrl-q") return askClose(); })
       .w(360).p(12).gap(12).rounded(14).bg(C.wood).text_size(12).shadow_md()
       .child(h_flex().items_center().justify_between()
         .child(div().text_color(C.brass).font_bold().text_size(13).child("HERDR"))
         .child(h_flex().gap(8).items_center()
-          .child(div().text_color(C.cream).text_size(11).child("Radio"))))
+          .child(div().text_color(C.cream).text_size(11).child("Radio"))
+          .child(closeBtn())))
       .child(v_flex().relative().p(12).gap(8).rounded(10).bg(C.cream).border(3).border_color(C.brassDark)
         .child(h_flex().justify_between().items_center()
           .child(div().text_color(C.ink).text_size(10).font_bold().child("88 · 108 MHz"))

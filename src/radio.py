@@ -84,6 +84,8 @@ THEMES = {
 }
 DEFAULT_THEME = "phosphor"
 HELP_CHOICE = "\x00help"  # Ctrl+H 가 입력 줄 맨 앞에서 눌렸을 때 read_line_animated 가 돌려주는 값
+ESC_CHOICE = "\x1b"  # Esc: 떠 있는 도움말을 닫는다
+QUIT_CHOICE = "\x11"  # Ctrl+Q: 종료를 묻고, y 면 끝낸다
 PLAYING_POLL_SECONDS = 1      # 메뉴가 재생 여부를 다시 확인하는 간격
 
 API_HOSTS = [
@@ -91,7 +93,7 @@ API_HOSTS = [
     "nl1.api.radio-browser.info",
     "at1.api.radio-browser.info",
 ]
-PLUGIN_VERSION = "0.7.6"  # herdr-plugin.toml 의 version 과 같아야 한다 (tests/test_user_agent.py 가 확인한다)
+PLUGIN_VERSION = "0.7.7"  # herdr-plugin.toml 의 version 과 같아야 한다 (tests/test_user_agent.py 가 확인한다)
 USER_AGENT = f"herdr-radio/{PLUGIN_VERSION}"
 
 
@@ -1045,14 +1047,16 @@ def read_line_animated(draw):
                 continue
             if ch in ("\r", "\n"):
                 return "".join(buffer).strip()
+            if ch == "\x1b":
+                return ESC_CHOICE
+            if ch == "\x11":
+                return QUIT_CHOICE
             if ch == "\x08" and not buffer:
                 # Windows 에서 Ctrl+H 와 Backspace 는 같은 \x08 이다. 입력이 비었을 때만 도움말로 본다.
                 return HELP_CHOICE
             if ch in ("\x08", "\x7f"):
                 if buffer:
                     buffer.pop()
-            elif ch == "\x03":
-                raise KeyboardInterrupt
             elif ch.isprintable():
                 buffer.append(ch)
             draw(frame, "".join(buffer))
@@ -1137,11 +1141,18 @@ def menu(args):
 
         choice = read_line_animated(draw)
 
+        if choice == QUIT_CHOICE:
+            if input(i18n.t("quit.confirm") + " ").strip().lower() == "y":
+                raise KeyboardInterrupt  # Ctrl+C 와 같이 트레이스백 없이 pane 을 끝낸다
+            continue
         if choice in ("", "q"):
-            # 목록 pane 은 닫히지 않게 다시 그린다. 정지는 s, 종료는 Ctrl+C 또는 pane 닫기.
+            # 목록 pane 은 닫히지 않게 다시 그린다. 정지는 s, 종료는 Ctrl+Q 또는 pane 닫기.
             continue
         if choice == HELP_CHOICE:
-            help_open = not help_open  # 팝업이 열린 상태에서 다시 누르면 닫는다
+            help_open = True  # Ctrl+H 는 연다. 닫기는 Esc
+            continue
+        if choice == ESC_CHOICE:
+            help_open = False
             continue
         if choice == "t":
             # 테마는 색만 바뀌므로 화면은 지우지 않고 줄마다 다시 쓴다

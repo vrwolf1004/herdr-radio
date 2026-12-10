@@ -1,4 +1,5 @@
 {
+  "quit.confirm": "Quitter ? y pour quitter, une autre touche pour rester",
   "hint.playing": "lecture : {name}",
   "hint.help": "Ctrl+H aide",
   "error.radio_browser": "Impossible de joindre le serveur Radio Browser",
@@ -14,7 +15,7 @@
   "msg.not_playing": "Rien n'est en lecture.",
   "msg.no_index": "Pas de station n° {index}. config.json en contient {count}.",
   "menu.empty": "Aucune station dans config.json.",
-  "menu.help": "\n[Numéro] genre   [s] stop   [k mot-clé] chercher   [t] thème   [l] langue   [Ctrl+C] quitter",
+  "menu.help": "\n[Numéro] genre   [s] stop   [k mot-clé] chercher   [t] thème   [l] langue   [Ctrl+Q] quitter",
   "menu.no_results": "Aucun résultat.",
   "menu.pick_result": "N° du résultat (Entrée=annuler) : ",
   "menu.unknown": "Saisie inconnue.",

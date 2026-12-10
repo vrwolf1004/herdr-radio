@@ -22,18 +22,18 @@ A popup, 360 px wide and 370 px high, centered over the window. It looks like a 
 - **Stop**: ends the mpv process this mod started. It finds it by a title marker, so other mpv windows are not touched.
 - **Previous / next**: move to the station before or after the current one in the list, and play it.
 - **Channels**: pick a station in a genre to play it; ✕ closes the list.
-- **Escape**: closes the channel list if it is open; otherwise closes the popup.
+- **Escape**: closes the channel list if it is open; otherwise does nothing. Ctrl+Q and ✕ ask before closing the window.
 - **Errors**: if mpv is missing or fails to start, the status shows `error: <message>` and the dial reads `error`.
 
 ## Built from
 
 - **mod.json**: `place: "none"`, `overlay: { kind: "popup", width: 360, height: 370 }`, one palette entry: title `herdr-radio: open`, command `mod.open`, args `{ "name": "herdr-radio" }`, words `herdr-radio herdr-radio`.
-- **main.js** imports `View`, `div` from `gpui-kit`; `v_flex`, `h_flex` from `gpui-base`; `exec`, `readTextFile`, `theme`, `props`, `closeOverlay` from `herdr`.
+- **main.js** imports `View`, `div` from `gpui-kit`; `v_flex`, `h_flex` from `gpui-base`; `exec`, `readTextFile`, `theme`, `props`, `openOverlay` from `herdr`.
 - **Station data**: genres from `config.json` in `%APPDATA%\herdr\plugins\config\herdr-radio\` (key `genres`), else `src/genres.json` in the plugin repo, else a flat list of stations from `config.json` / `config.example.json` (key `stations`). Each station has a `name` and a `url`.
 - **ROOT**: a constant at the top of `main.js`, `const ROOT = "C:/work/app/herdr-radio";`. Change it to the folder where you cloned the herdr-radio repo.
 - **Playback**: `exec("powershell", …)` starts `mpv.exe` detached, audio only, no console window, with the title `--title=herdr-radio`. The mpv path is looked up in `C:\Program Files\MPV Player\mpv.exe` and `C:\Program Files\mpv\mpv.exe`.
 - **Stop**: `exec("powershell", …)` lists mpv processes with that title and stops them.
-- **Key**: `on_key_down` with `e.key === "escape"` closes the list or the popup.
+- **Key**: `on_key_down`: Esc closes the channel list if it is open; `e.keystroke === "ctrl-q"` asks before closing the window.
 - **Art**: no images; the dial, ticks and buttons are `div()` shapes with rounded corners, borders and shadows from the colors above.
 - **Shipped mods used**: none.
 
@@ -66,4 +66,4 @@ Check: `herdr-app check mods/herdr-radio` (from the repo root) must print `check
 - Previous and next move to the neighbouring station and play it.
 - The channel list opens from CHANNELS, lists the genres, and picking a station plays it.
 - With mpv missing, pressing play shows `error` and nothing crashes.
-- Escape closes the channel list first, then the popup.
+- Escape closes the channel list. It never closes the window; Ctrl+Q and ✕ ask first.

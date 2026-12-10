@@ -125,7 +125,7 @@ herdr plugin action invoke start --plugin herdr-radio           # linux / macos
 
 Type an input in the `menu` pane and press Enter. Inputs are read as whole lines, so Korean jamo keys such as `ㅅ` do not work here.
 
-The main screen lists the genres: Jazz, Classical, K-pop, Rock / Blues, Ambient / Chill, and News. The bottom line shows the playing station on the left and `Ctrl+H help` on the right. Press `Ctrl+H` to open the help popup over the list; press it again to close it.
+The main screen lists the genres: Jazz, Classical, K-pop, Rock / Blues, Ambient / Chill, and News. The bottom line shows the playing station on the left and `Ctrl+H help` on the right. Press `Ctrl+H` to open the help popup over the list; press `Esc` to close it.
 
 | Input | Genre list | Station list |
 | --- | --- | --- |
@@ -136,7 +136,9 @@ The main screen lists the genres: Jazz, Classical, K-pop, Rock / Blues, Ambient 
 | `i` | On Windows, installs mpv with `winget` when neither mpv nor ffplay is found | — |
 | `t` | Next theme: phosphor green → amber → terminal default (saved) | — |
 | `l` | Next language: system → en → ko → ru → fr → es → de → ja → system (saved) | — |
-| `Ctrl+H` | Shows or hides the help popup (Windows, when the input line is empty) | Same |
+| `Ctrl+H` | Opens the help popup (Windows, when the input line is empty) | Opens the help popup |
+| `Esc` | Closes the help popup | Closes the help popup |
+| `Ctrl+Q` | Quits the menu after you answer `y` | Quits the menu after you answer `y` |
 | `b` or Enter | — | Goes back to the genre list |
 | Enter (empty) | Redraws the menu (the pane stays open) | — |
 
@@ -151,7 +153,7 @@ Search results are cached in `search-cache.json` in the plugin state folder for 
 The search server that answered last is tried first. This memory is kept only while the program runs; it is lost when the program is restarted.
 If every search server fails, the menu shows only a short message ("Could not reach the Radio Browser server"). The full error text is written as one line in `host.log` in the state folder; see [troubleshooting.md](troubleshooting.md).
 
-The list is redrawn in the same place, so old screens do not pile up in the scrollback. On the station list, a cassette picture is drawn above the list (while a station plays both reels turn in the same direction, and the tape band flows from left to right). If the pane is too short for the whole screen, the cassette picture is hidden so the list still fits. Enlarge the pane to see it again. Ctrl+C closes the menu and returns you to a PowerShell prompt.
+The list is redrawn in the same place, so old screens do not pile up in the scrollback. On the station list, a cassette picture is drawn above the list (while a station plays both reels turn in the same direction, and the tape band flows from left to right). If the pane is too short for the whole screen, the cassette picture is hidden so the list still fits. Enlarge the pane to see it again. Ctrl+Q (then `y`) closes the menu and returns you to a PowerShell prompt.
 
 ## 6. Troubleshooting
 
