@@ -37,6 +37,16 @@ A popup, 360 px wide and 370 px high, centered over the window. It looks like a 
 - **Art**: no images; the dial, ticks and buttons are `div()` shapes with rounded corners, borders and shadows from the colors above.
 - **Shipped mods used**: none.
 
+## Install
+
+herdr-app reads mods from `%USERPROFILE%\.config\herdr-app\mods\<name>\`. The installed folder must be a junction to this repo's `mods/herdr-radio`, so edits land in the repo:
+
+```powershell
+New-Item -ItemType Junction -Path "$env:USERPROFILE\.config\herdr-app\mods\herdr-radio" -Target "C:\work\app\herdr-radio\mods\herdr-radio"
+```
+
+Check: `herdr-app check mods/herdr-radio` (from the repo root) must print `check passed`.
+
 ## Watch out
 
 - **The mod plays audio and runs programs.** It starts `mpv` and `powershell` on this PC and reads `config.json` in `%APPDATA%` plus the plugin folder. Tell the person this before adding it.
