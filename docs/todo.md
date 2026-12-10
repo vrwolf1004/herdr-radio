@@ -100,7 +100,7 @@
   - `except OSError` 만 잡습니다. `keep_at_bottom` 의 `w["workspace_id"]` 같은 `KeyError` 가 나면 워커가 죽고, 메인 루프는 heartbeat 를 계속 써서 살아 있는 것으로 보입니다. 재생 상태와 agent 등록이 그 뒤로 멈춥니다.
   - 고칠 방향: 루프 안에서 `Exception` 을 잡아 `write_host_log` 에 남기고 계속 돕니다.
 
-- [ ] **모드(`herdr-app/mods/herdr-radio/main.js`)가 CLI 와 상태를 공유하지 않음 (확인됨)**
+- [ ] **모드(`mods/herdr-radio/main.js`)가 CLI 와 상태를 공유하지 않음 (확인됨)**
   - 모드는 mpv 를 직접 띄우고 `player.pid`, `station.json`, `last_end` 를 쓰지 않습니다. 그래서 모드로 튼 방송은 CLI 와 도크에서 `정지`로 보입니다.
   - mpv 실행 인자에 `--input-ipc-server` 가 없어 모드로 튼 방송은 볼륨 조절이 안 됩니다.
   - `ROOT = "C:/work/app/herdr-radio"` 가 하드코딩되어 있어 다른 PC 에서는 설정과 장르 파일을 못 찾습니다.
