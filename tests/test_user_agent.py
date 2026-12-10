@@ -6,8 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 
-import radio  # noqa: E402
-
+from extend import radio  # noqa: E402
 MANIFEST = Path(__file__).resolve().parents[1] / "herdr-plugin.toml"
 
 

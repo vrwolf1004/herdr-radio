@@ -12,26 +12,26 @@ description = "herdr 사이드바 하단에 방송 상태를 보여주고, 화�
 
 [[startup]]
 platforms = ["windows"]
-command = ["python", "-X", "utf8", "src/radio.py", "ensure"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "ensure"]
 
 [[events]]
 on = "workspace.created"
 platforms = ["windows"]
-command = ["python", "-X", "utf8", "src/radio.py", "ensure"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "ensure"]
 
 [[actions]]
 id = "start-windows"
 title = "radio: play last or first station"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "start"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "start"]
 
 [[actions]]
 id = "stop-windows"
 title = "radio: stop playback"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "stop"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "stop"]
 
 [[actions]]
 id = "menu-windows"
@@ -45,32 +45,32 @@ id = "menu-windows"
 title = "radio"
 platforms = ["windows"]
 placement = "overlay"
-command = ["python", "-X", "utf8", "src/radio.py", "menu"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "menu"]
 
 # ---------------------------------------------------------------- Linux / macOS
 
 [[startup]]
 platforms = ["linux", "macos"]
-command = ["python3", "-X", "utf8", "src/radio.py", "ensure"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "ensure"]
 
 [[events]]
 on = "workspace.created"
 platforms = ["linux", "macos"]
-command = ["python3", "-X", "utf8", "src/radio.py", "ensure"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "ensure"]
 
 [[actions]]
 id = "start"
 title = "radio: play last or first station"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "start"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "start"]
 
 [[actions]]
 id = "stop"
 title = "radio: stop playback"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "stop"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "stop"]
 
 [[actions]]
 id = "menu"
@@ -84,144 +84,144 @@ id = "menu"
 title = "radio"
 platforms = ["linux", "macos"]
 placement = "overlay"
-command = ["python3", "-X", "utf8", "src/radio.py", "menu"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "menu"]
 
 [[actions]]
 id = "play-1-windows"
 title = "radio: station 1 (config.json order)"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "play", "1"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "play", "1"]
 
 [[actions]]
 id = "play-1"
 title = "radio: station 1 (config.json order)"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "play", "1"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "play", "1"]
 
 [[actions]]
 id = "play-2-windows"
 title = "radio: station 2 (config.json order)"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "play", "2"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "play", "2"]
 
 [[actions]]
 id = "play-2"
 title = "radio: station 2 (config.json order)"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "play", "2"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "play", "2"]
 
 [[actions]]
 id = "play-3-windows"
 title = "radio: station 3 (config.json order)"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "play", "3"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "play", "3"]
 
 [[actions]]
 id = "play-3"
 title = "radio: station 3 (config.json order)"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "play", "3"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "play", "3"]
 
 [[actions]]
 id = "play-4-windows"
 title = "radio: station 4 (config.json order)"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "play", "4"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "play", "4"]
 
 [[actions]]
 id = "play-4"
 title = "radio: station 4 (config.json order)"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "play", "4"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "play", "4"]
 
 [[actions]]
 id = "play-5-windows"
 title = "radio: station 5 (config.json order)"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "play", "5"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "play", "5"]
 
 [[actions]]
 id = "play-5"
 title = "radio: station 5 (config.json order)"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "play", "5"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "play", "5"]
 
 [[actions]]
 id = "play-6-windows"
 title = "radio: station 6 (config.json order)"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "play", "6"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "play", "6"]
 
 [[actions]]
 id = "play-6"
 title = "radio: station 6 (config.json order)"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "play", "6"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "play", "6"]
 
 [[actions]]
 id = "next-windows"
 title = "radio: next station"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "next"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "next"]
 
 [[actions]]
 id = "next"
 title = "radio: next station"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "next"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "next"]
 
 [[actions]]
 id = "prev-windows"
 title = "radio: previous station"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "prev"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "prev"]
 
 [[actions]]
 id = "prev"
 title = "radio: previous station"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "prev"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "prev"]
 
 [[actions]]
 id = "volume-up-windows"
 title = "radio: volume up"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "volume-up"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "volume-up"]
 
 [[actions]]
 id = "volume-up"
 title = "radio: volume up"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "volume-up"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "volume-up"]
 
 [[actions]]
 id = "volume-down-windows"
 title = "radio: volume down"
 platforms = ["windows"]
 contexts = ["global"]
-command = ["python", "-X", "utf8", "src/radio.py", "volume-down"]
+command = ["python", "-X", "utf8", "src/extend/radio.py", "volume-down"]
 
 [[actions]]
 id = "volume-down"
 title = "radio: volume down"
 platforms = ["linux", "macos"]
 contexts = ["global"]
-command = ["python3", "-X", "utf8", "src/radio.py", "volume-down"]
+command = ["python3", "-X", "utf8", "src/extend/radio.py", "volume-down"]

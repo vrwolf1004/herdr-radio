@@ -9,8 +9,7 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 os.environ.setdefault("HERDR_RADIO_LANG", "en")
 
-import radio  # noqa: E402
-
+from extend import radio  # noqa: E402
 DE, NL, AT = radio.API_HOSTS
 
 

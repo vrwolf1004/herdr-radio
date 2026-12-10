@@ -24,7 +24,7 @@ herdr plugin link C:/work/app/herdr-dock-grid
   - macOS: `brew install mpv`
   - Linux: 배포판 패키지 관리자로 `mpv` 설치
 
-Python이 PATH에 없으면 플러그인이 실행되지 않습니다. 확인 방법은 `python --version`입니다. herdr 서버는 시작 시점의 PATH를 물려받으므로, PATH를 바꾼 뒤에는 서버를 재시작해야 합니다.
+Python이 PATH에 없으면 플러그인이 실행되지 않습니다. 확인 방법은 Windows에서 `python --version`, Linux와 macOS에서 `python3 --version`입니다 (플러그인도 OS에 따라 이 명령을 씁니다). herdr 서버는 시작 시점의 PATH를 물려받으므로, PATH를 바꾼 뒤에는 서버를 재시작해야 합니다.
 
 Windows에서 메뉴가 mpv와 ffplay를 모두 찾지 못하면 `i`를 누르라는 안내가 나옵니다. 누르면 pane 안에서 `winget install shinchiro.mpv`를 실행합니다. 설치가 끝난 뒤에는 플레이어를 다시 찾도록 메뉴를 닫고 다시 여세요.
 

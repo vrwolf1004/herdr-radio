@@ -26,7 +26,7 @@
   - 처리: pid 파일의 프로세스는 `OpenProcess`로 확인하고(3ms), 검색은 pid 파일이 없을 때만 30초에 한 번 합니다.
   - `is_playing`은 `player_pids`를 호출하고, 그때마다 `powershell -Command`를 실행합니다. 콘솔 창이 깜빡이거나 1초 가까이 걸릴 수 있습니다.
   - 고칠 방향: `tasklist /FI "IMAGENAME eq mpv.exe" /FO CSV /NH`처럼 가벼운 명령을 쓰거나, 플레이어 pid를 `player.pid`에 기록하고 `OpenProcess`로 살아 있는지만 확인합니다.
-  - 측정 방법: `Measure-Command { python src/radio.py status }`로 소요 시간을 잽니다.
+  - 측정 방법: `Measure-Command { python src/extend/radio.py status }`로 소요 시간을 잽니다.
 
 - [x] **조회와 재생 확인을 같은 루프에서 처리**
   - 처리: 재생 확인과 agent 등록은 워커 스레드가 맡고, 1초 루프는 heartbeat와 토큰 갱신만 합니다.
@@ -74,29 +74,29 @@
 
 코드를 읽어 찾은 항목입니다. "확인됨"은 코드에서 직접 본 내용이고, "확인 필요"는 실행해 보지 않은 추정입니다. 위에 있을수록 먼저 할 일입니다.
 
-- [ ] **방송 저장이 config.json 을 덮어씀 (확인됨)**: `save_station` (`src/radio.py:781`)
+- [ ] **방송 저장이 config.json 을 덮어씀 (확인됨)**: `save_station` (`src/extend/radio.py:781`)
   - `stations` 가 목록이 아니면 `data` 를 `{"stations": []}` 로 바꿔서, `genres` 만 있는 config.json 에 방송을 저장하면 장르 설정이 사라집니다.
   - JSON 이 깨져 있으면 `data = {}` 로 바꿔 파일 전체를 새로 씁니다. 사용자가 쉼표 하나만 고치면 되는 파일을 날립니다.
   - 고칠 방향: 기존 dict 를 그대로 두고 `stations` 만 고칩니다. 파일을 읽지 못하면 저장을 거부하고 메시지를 보입니다. 쓸 때는 `State.write` 처럼 임시 파일을 거쳐 바꿉니다.
   - 확인: `genres` 만 있는 config.json 과 깨진 config.json 으로 `a 1` 을 실행해 파일 내용을 비교. 테스트는 아직 없습니다.
 
-- [ ] **검색 응답이 목록이 아니면 메뉴가 종료될 수 있음 (확인 필요)**: `search` (`src/radio.py:257`). JSON 이 아닌 응답은 위 "검색 응답 오류가 메뉴를 멈춤" 항목에서 처리했고, 이 항목은 JSON 이지만 목록이 아닌 경우만 다룹니다.
+- [ ] **검색 응답이 목록이 아니면 메뉴가 종료될 수 있음 (확인 필요)**: `search` (`src/extend/radio.py:257`). JSON 이 아닌 응답은 위 "검색 응답 오류가 메뉴를 멈춤" 항목에서 처리했고, 이 항목은 JSON 이지만 목록이 아닌 경우만 다룹니다.
   - 응답이 JSON 이지만 목록이 아니면(예: `{"error": ...}`) `for station in stations` 가 문자열 키를 돌고 `station.get` 에서 `AttributeError` 가 납니다. `search_and_pick` 은 `RuntimeError` 만 잡으므로 pane 이 끝납니다.
   - 고칠 방향: `isinstance(stations, list)` 를 확인해 아니면 `RuntimeError` 로 바꿉니다.
   - 확인: `api_get` 을 가짜 dict 응답으로 바꾸고 `k` 검색을 실행. `tests/test_search_errors.py` 에 같은 경우를 추가합니다.
 
-- [ ] **Windows 에서 mpv 응답 대기에 시간 제한이 없음 (확인 필요)**: `send_mpv` (`src/radio.py:453`)
+- [ ] **Windows 에서 mpv 응답 대기에 시간 제한이 없음 (확인 필요)**: `send_mpv` (`src/extend/radio.py:453`)
   - Unix 는 소켓에 2초 제한이 있지만, Windows 파이프 경로는 `readline()` 이 무한정 기다립니다. mpv 가 멈추면 `volume-up` 액션이 끝나지 않습니다.
   - 고칠 방향: 읽기를 스레드에서 하고 2초 뒤에는 `None` 을 돌려줍니다. 또는 파이프를 overlapped 로 엽니다.
   - 확인: mpv 를 `SuspendThread` 등으로 멈춘 뒤 `volume-up` 실행 시간을 잽니다.
 
-- [ ] **host 스레드가 끝나면 두 번째 메뉴가 같은 pane 에 뜰 수 있음 (확인 필요)**: `Host.run` (`src/radio.py:696`), `cmd_ensure` (`src/radio.py:604`)
+- [ ] **host 스레드가 끝나면 두 번째 메뉴가 같은 pane 에 뜰 수 있음 (확인 필요)**: `Host.run` (`src/extend/radio.py:696`), `cmd_ensure` (`src/extend/radio.py:604`)
   - herdr 소켓 실패가 10번 쌓이면 host 스레드가 끝나고 heartbeat 가 지워집니다. 메뉴 프로세스는 계속 살아 있습니다.
   - 그 뒤 `ensure` 가 실행되면 `host_alive()` 가 거짓이고 pane 은 살아 있으므로 `pane run` 으로 메뉴 명령을 한 번 더 보냅니다. 두 메뉴가 같은 입력을 나눠 받을 수 있습니다.
   - 고칠 방향: host 가 끝나면 메뉴도 끝내거나, `ensure` 가 pane 안의 프로세스 존재를 먼저 확인하게 합니다.
   - 확인: herdr 소켓을 막아 host 를 끊은 뒤 `ensure` 를 두 번 실행하고 pane 프로세스 수를 셉니다.
 
-- [ ] **worker 스레드가 예외로 조용히 멈춤 (확인 필요)**: `Host.worker` (`src/radio.py:686`)
+- [ ] **worker 스레드가 예외로 조용히 멈춤 (확인 필요)**: `Host.worker` (`src/extend/radio.py:686`)
   - `except OSError` 만 잡습니다. `keep_at_bottom` 의 `w["workspace_id"]` 같은 `KeyError` 가 나면 워커가 죽고, 메인 루프는 heartbeat 를 계속 써서 살아 있는 것으로 보입니다. 재생 상태와 agent 등록이 그 뒤로 멈춥니다.
   - 고칠 방향: 루프 안에서 `Exception` 을 잡아 `write_host_log` 에 남기고 계속 돕니다.
 
@@ -104,13 +104,13 @@
   - 모드는 mpv 를 직접 띄우고 `player.pid`, `station.json`, `last_end` 를 쓰지 않습니다. 그래서 모드로 튼 방송은 CLI 와 도크에서 `정지`로 보입니다.
   - mpv 실행 인자에 `--input-ipc-server` 가 없어 모드로 튼 방송은 볼륨 조절이 안 됩니다.
   - `ROOT = "C:/work/app/herdr-radio"` 가 하드코딩되어 있어 다른 PC 에서는 설정과 장르 파일을 못 찾습니다.
-  - 고칠 방향: 모드가 `python src/radio.py start` / `stop` 을 부르게 바꿉니다. 그러면 상태 파일과 볼륨이 한 경로로 맞습니다. `ROOT` 는 플러그인 설치 경로(`installed_plugin_path`)에서 얻습니다.
+  - 고칠 방향: 모드가 `python src/extend/radio.py start` / `stop` 을 부르게 바꿉니다. 그러면 상태 파일과 볼륨이 한 경로로 맞습니다. `ROOT` 는 플러그인 설치 경로(`installed_plugin_path`)에서 얻습니다.
 
-- [ ] **Linux/macOS 메뉴가 재생 상태를 갱신하지 않음 (확인됨)**: `read_line_animated` (`src/radio.py:1015`)
+- [ ] **Linux/macOS 메뉴가 재생 상태를 갱신하지 않음 (확인됨)**: `read_line_animated` (`src/extend/radio.py:1015`)
   - 비 Windows 는 `input()` 을 쓰므로 입력을 기다리는 동안 카세트와 재생 상태가 바뀌지 않습니다. 재생이 끝나도 화면은 `▶ PLAY` 로 남습니다.
   - 고칠 방향: `select` 로 stdin 을 짧게 기다리며 같은 그리기 루프를 쓰거나, 그리기 스레드를 따로 둡니다. 낮은 우선순위입니다.
 
-- [ ] **방송 목록 화면의 그리기 경로가 파일을 자주 읽음 (확인 필요)**: `station_menu.draw` (`src/radio.py:965`)
+- [ ] **방송 목록 화면의 그리기 경로가 파일을 자주 읽음 (확인 필요)**: `station_menu.draw` (`src/extend/radio.py:965`)
   - 0.25초마다 `is_playing` 과 `last_station` 을 직접 부릅니다. `menu` 가 쓰는 `playing_cache` 와 같은 방식으로 맞춥니다. 낮은 우선순위입니다.
 
 - [ ] **테스트가 없는 핵심 동작**: `tests/` 에 `save_station`, `step_list` / `cmd_step`(순환 이동), `cmd_volume`, `send_mpv`, `is_playing` 의 Windows 경로에 대한 테스트가 없습니다.

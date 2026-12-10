@@ -4,6 +4,7 @@
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { exec, readTextFile, theme, props, openOverlay } from "herdr";
+import { psQuote, stopScript, startScript as mpvStartScript, cleanStations, normalizeGenres, stepIndex, needlePosition } from "./core.js";
 
 // Ctrl+Q and ✕ ask before closing this window (the shipped confirm mod runs the close on Enter). Esc only closes the channel list.
 function svgOf(path, size, color) {
@@ -17,26 +18,12 @@ const ROOT = "C:/work/app/herdr-radio";
 const MPV_PATHS = ["C:\\Program Files\\MPV Player\\mpv.exe", "C:\\Program Files\\mpv\\mpv.exe"];
 const TITLE = "--title=herdr-radio";
 
-// PowerShell single-quoted literal: double any embedded single quote.
-const q = (s) => "'" + String(s).replace(/'/g, "''") + "'";
-
 function ps(script) {
   return exec("powershell", ["-NoProfile", "-WindowStyle", "Hidden", "-Command", script], { timeout: 15000 });
 }
 
-// Kills mpv processes started by this mod (matched by the title marker in their command line).
-const STOP_SCRIPT =
-  "Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'mpv.exe' -and $_.CommandLine -like '*" + TITLE + "*' } | " +
-  "ForEach-Object { Stop-Process -Id $_.ProcessId -Force }";
-
-// Detached mpv, audio only, no console window.
-function startScript(url) {
-  const pick = "$exe = $null; " + MPV_PATHS.map((p) => "if (-not $exe -and (Test-Path " + q(p) + ")) { $exe = " + q(p) + " }").join("; ") +
-    "; if (-not $exe) { throw 'mpv.exe not found' }; ";
-  return pick +
-    "Start-Process -WindowStyle Hidden -FilePath $exe -ArgumentList @('--no-video','--no-terminal','--really-quiet','" +
-    TITLE + "'," + q(url) + ")";
-}
+const STOP_SCRIPT = stopScript(TITLE);
+const startScript = (url) => mpvStartScript(url, MPV_PATHS, TITLE);
 
 export default class RadioView extends View {
   init(_props, cx) {
@@ -84,7 +71,7 @@ export default class RadioView extends View {
 
   step(delta, cx) {
     if (!this.stations.length) return;
-    this.index = ((this.index ?? -1) + delta + this.stations.length) % this.stations.length;
+    this.index = stepIndex(this.index, delta, this.stations.length);
     this.play(this.stations[this.index], cx);
   }
 
@@ -100,7 +87,7 @@ export default class RadioView extends View {
     const scale = Array.from({ length: 19 }, (_, i) => div().w(1).h(i % 3 === 0 ? 14 : 8).bg(C.ink).opacity(0.7));
     // Needle moves along the dial to the current channel's position (left when stopped).
     const span = 440;
-    const pos = this.stations.length > 1 && this.index != null ? (this.index / (this.stations.length - 1)) * span : 0;
+    const pos = needlePosition(this.index, this.stations.length, span);
     const needle = div().id("herdr-radio-needle").absolute().top(40).left(pos + 14).w(2).h(56).rounded(1)
       .bg(C.needle).opacity(on ? 1 : 0.55).shadow_md();
     const closeBtn = () => div().id("herdr-radio-close").size(26).flex().items_center().justify_center().rounded(7)
@@ -183,7 +170,7 @@ async function loadStations() {
     if (text == null) continue;
     try {
       const list = JSON.parse(text.replace(/^\uFEFF/, "")).stations;
-      if (Array.isArray(list)) return list.filter((s) => s && s.name && s.url);
+      if (Array.isArray(list)) return cleanStations(list);
     } catch { /* malformed file: try the next one */ }
   }
   return [];
@@ -201,10 +188,7 @@ async function loadGenres() {
     if (text == null) continue;
     try {
       const list = JSON.parse(text.replace(/^﻿/, "")).genres;
-      const genres = (Array.isArray(list) ? list : [])
-        .filter((g) => g && typeof g.name === "string" && Array.isArray(g.stations))
-        .map((g) => ({ name: g.name, stations: g.stations.filter((s) => s && s.name && s.url) }))
-        .filter((g) => g.stations.length);
+      const genres = normalizeGenres(list);
       if (genres.length) return genres;
     } catch { /* malformed file: try the next one */ }
   }

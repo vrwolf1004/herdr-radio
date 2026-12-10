@@ -100,9 +100,12 @@ Windows 파이프 경로를 확인하는 방법: 실제로 `\\.\pipe\...` 형식
 
 | 파일 | 역할 |
 | --- | --- |
-| `src/radio.py` | 명령(ensure, host, start, stop, menu, status, play), host 루프, Radio Browser 검색, 재생 |
+| `src/extend/radio.py` | 명령(ensure, host, start, stop, menu, status, play), host 루프, Radio Browser 검색, 재생 |
+| `src/core/i18n.py`, `src/core/texts.py` | 언어 결정과 문장 조회 (화면과 무관한 순수 로직) |
+| `src/core/search.py`, `src/core/stations.py` | 검색 규칙, 방송 목록 정리와 고르기 (화면과 무관한 순수 로직) |
+| `src/extend/intro.py` | herdr-dock 의 소개 상자 (플러그인 자체 파일) |
 | `src/genres.json` | 메뉴의 장르별 추천 방송 (`config.json`의 `genres`가 있으면 그것을 씀) |
-| `herdr-dock-grid/src/herdr_api.py` | herdr CLI와 socket 호출. 링크된 herdr-dock-grid 의 공용 모듈을 씁니다(복사본 없음) |
+| `herdr-dock-grid/src/dockgrid_extend/herdr_api.py` | herdr CLI와 socket 호출. 링크된 herdr-dock-grid 의 공용 모듈을 씁니다(복사본 없음) |
 | `config.example.json` | 방송국 설정 예시 |
 | `herdr-plugin.toml` | 플랫폼별 startup, hook, 액션, pane 선언 |
 

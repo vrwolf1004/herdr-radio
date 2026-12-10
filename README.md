@@ -65,6 +65,17 @@ Type the key and press Enter.
 | `Esc` | Close the help popup |
 | `Ctrl+Q` | Quit the menu (answer `y` to confirm) |
 
+In the herdr-app window (GUI), Ctrl+Q and the ✕ button in the title line open the same "Close this window?" confirmation. Esc only closes the open channel list; it never closes the window.
+
+## Platforms
+
+| OS | Plugin command | Example (run in the plugin folder) |
+| --- | --- | --- |
+| Windows | `python` | `python -X utf8 src/extend/radio.py menu` |
+| Linux, macOS | `python3` | `python3 -X utf8 src/extend/radio.py menu` |
+
+`herdr-plugin.toml` chooses the command for each OS. The keys Ctrl+H and Ctrl+Q work only in the Windows console. On Linux and macOS the menu reads whole lines, so those keys do not work there; Ctrl+C ends the menu (checked in code, not verified in a real terminal). The code does not use Cmd, so Cmd shortcuts are not supported on macOS (not verified on a real Mac). The keys in the herdr-app window come from herdr-app; their behavior on macOS is not verified.
+
 ## Installation
 
 ```sh

@@ -12,9 +12,8 @@ SRC = Path(__file__).resolve().parents[1] / "src"
 sys.path.insert(0, str(SRC))
 os.environ.setdefault("HERDR_RADIO_LANG", "en")
 
-import radio  # noqa: E402
-
-
+from extend import radio  # noqa: E402
+from core.stations import clean_stations  # noqa: E402
 class PaneAliveTest(unittest.TestCase):
     def test_missing_pane_is_not_alive(self):
         from unittest import mock
@@ -45,7 +44,7 @@ class ShortNameTest(unittest.TestCase):
 class StationsTest(unittest.TestCase):
     def test_skips_empty_url_and_uses_url_as_name_when_missing(self):
         items = [{"url": "https://a"}, {"name": "B", "url": ""}, {"name": "C", "url": " https://c "}, "junk"]
-        stations = radio.clean_stations(items)
+        stations = clean_stations(items)
         self.assertEqual(stations, [
             {"name": "https://a", "url": "https://a", "country": ""},
             {"name": "C", "url": "https://c", "country": ""},
@@ -80,7 +79,7 @@ class PlayerPatternTest(unittest.TestCase):
         self.assertTrue(self.matches("ffplay -nodisp -window_title herdr-radio https://x"))
 
     def test_host_command_line_does_not_match(self):
-        host = "python3 -X utf8 /home/u/.local/share/herdr-radio/src/radio.py host --state /x/herdr/plugins/herdr-radio"
+        host = "python3 -X utf8 /home/u/.local/share/herdr-radio/src/extend/radio.py host --state /x/herdr/plugins/herdr-radio"
         self.assertFalse(self.matches(host))
 
     def test_other_player_without_marker_does_not_match(self):

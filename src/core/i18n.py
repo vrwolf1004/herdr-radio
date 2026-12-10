@@ -17,24 +17,10 @@ import os
 import sys
 from pathlib import Path
 
-SUPPORTED = ("en", "ko", "ru", "fr", "es", "de", "ja")
-DEFAULT = "en"
-LOCALES_DIR = Path(__file__).resolve().parent / "locales"
+from core.texts import DEFAULT, SUPPORTED, lookup, normalize  # noqa: F401  (normalize, SUPPORTED: 기존 이름을 그대로 둔다)
 
-
-class _KeepMissing(dict):
-    """문장에 있는 {name} 을 인자로 못 채우면 그대로 남긴다 (번역 실수로 죽지 않게)."""
-
-    def __missing__(self, key):
-        return "{" + key + "}"
-
-
-def normalize(value):
-    """'ko_KR.UTF-8', 'ko-KR', 'KO' → 'ko'. 지원하지 않으면 None."""
-    if not value:
-        return None
-    code = str(value).strip().replace("-", "_").split(".")[0].split("_")[0].lower()
-    return code if code in SUPPORTED else None
+# 이 파일은 extend 안에 있으므로 locales 는 두 단계 위에 있다.
+LOCALES_DIR = Path(__file__).resolve().parent.parent / "locales"
 
 
 def _from_plugin_config():
@@ -96,8 +82,7 @@ def language():
 
 
 def t(key, **values):
-    text = _messages.get(key) or _fallback.get(key) or key
-    return text.format_map(_KeepMissing(values)) if values else text
+    return lookup(_messages, _fallback, key, values)
 
 
 set_language(detect())

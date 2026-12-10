@@ -65,6 +65,17 @@ Agents 사이드바: 재생 중이면 `radio > <방송 이름>`, 정지 중이�
 | `Esc` | 도움말 팝업 닫기 |
 | `Ctrl+Q` | 메뉴 종료 (`y` 확인 후) |
 
+herdr-app 창(GUI)에서는 Ctrl+Q 나 제목줄의 ✕ 버튼이 같은 "Close this window?" 확인 창을 띄웁니다. Esc 는 열린 채널 목록만 닫고 창은 닫지 않습니다.
+
+## 운영체제별 안내
+
+| OS | 플러그인 명령 | 예시 (플러그인 폴더에서 실행) |
+| --- | --- | --- |
+| Windows | `python` | `python -X utf8 src/extend/radio.py menu` |
+| Linux, macOS | `python3` | `python3 -X utf8 src/extend/radio.py menu` |
+
+`herdr-plugin.toml` 이 OS 마다 명령을 정합니다. Ctrl+H 와 Ctrl+Q 는 Windows 콘솔에서만 동작합니다. Linux와 macOS에서는 메뉴가 줄 단위로 입력을 받으므로 이 키들이 동작하지 않습니다. Ctrl+C 는 메뉴를 끝냅니다(코드 확인, 실제 터미널에서는 미검증). 코드가 Cmd 를 쓰지 않으므로 macOS 의 Cmd 단축키는 지원하지 않습니다(실제 Mac 에서 미검증). herdr-app 창의 키는 herdr-app 이 전달하며, macOS 에서의 동작은 미검증입니다.
+
 ## 설치
 
 ```sh

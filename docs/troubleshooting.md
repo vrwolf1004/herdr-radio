@@ -14,8 +14,8 @@
   herdr plugin install vrwolf1004/herdr-radio --yes
   ```
 
-- **host가 안 돎**: host는 메뉴 프로세스 안에서 돕니다. radio pane의 메뉴가 닫혔으면(Ctrl+Q 등) host도 멈춥니다. 설치 폴더에서 `python src/radio.py ensure`를 실행하면 메뉴와 host를 다시 띄웁니다. 재생·검색 오류는 상태 폴더의 `host.log`에 남습니다 (`%LOCALAPPDATA%\herdr\plugins\herdr-radio\host.log`).
-- **radio pane을 닫은 뒤 블록이 돌아오지 않음**: `ensure`는 heartbeat만 보지 않고 저장된 pane이 실제로 존재하는지도 확인합니다. 플러그인 폴더에서 `python src/radio.py ensure`를 실행해 pane과 host/menu를 복구하세요.
+- **host가 안 돎**: host는 메뉴 프로세스 안에서 돕니다. radio pane의 메뉴가 닫혔으면(Ctrl+Q 등) host도 멈춥니다. 설치 폴더에서 `python src/extend/radio.py ensure`(Linux와 macOS 는 `python3`)를 실행하면 메뉴와 host를 다시 띄웁니다. 재생·검색 오류는 상태 폴더의 `host.log`에 남습니다 (`%LOCALAPPDATA%\herdr\plugins\herdr-radio\host.log`).
+- **radio pane을 닫은 뒤 블록이 돌아오지 않음**: `ensure`는 heartbeat만 보지 않고 저장된 pane이 실제로 존재하는지도 확인합니다. 플러그인 폴더에서 `python src/extend/radio.py ensure`를 실행해 pane과 host/menu를 복구하세요.
 - **목록에 방송국이 없음**: `config.json`이 `herdr plugin config-dir herdr-radio`가 보여 주는 폴더에 있는지 확인하세요.
 - **재생은 되는데 상태가 `정지`**: 플러그인이 띄운 플레이어만 인식합니다. 명령줄에 `herdr-radio` 표식(`--title=herdr-radio`)이 있는 `mpv.exe`/`ffplay.exe`를 찾습니다. 직접 띄운 mpv는 표식이 없어서 인식되지 않습니다.
 - **플레이어 상태 확인이 실패하거나 늦음**: 탐색은 mpv/ffplay 실행 파일과 플러그인의 창 제목 표식이 모두 맞는 프로세스만 대상으로 하며, 외부 조회는 5초 후 중단합니다. 다른 명령줄의 `herdr-radio` 문자열만으로는 플레이어로 간주하지 않습니다.
@@ -36,8 +36,8 @@
   herdr plugin install vrwolf1004/herdr-radio --yes
   ```
 
-- **Host is not running**: the host runs inside the menu process. If the menu in the radio pane was closed (Ctrl+Q, for example), the host stops too. Run `python src/radio.py ensure` from the install folder to start the menu and host again. Playback and search errors are written to `host.log` in the state folder (`%LOCALAPPDATA%\herdr\plugins\herdr-radio\host.log`).
-- **The radio block does not return after its pane was closed**: `ensure` checks that the saved pane still exists, not only its heartbeat. Run `python src/radio.py ensure` from the plugin folder to restore the pane and host/menu.
+- **Host is not running**: the host runs inside the menu process. If the menu in the radio pane was closed (Ctrl+Q, for example), the host stops too. Run `python src/extend/radio.py ensure` (on Linux and macOS, use `python3`) from the install folder to start the menu and host again. Playback and search errors are written to `host.log` in the state folder (`%LOCALAPPDATA%\herdr\plugins\herdr-radio\host.log`).
+- **The radio block does not return after its pane was closed**: `ensure` checks that the saved pane still exists, not only its heartbeat. Run `python src/extend/radio.py ensure` from the plugin folder to restore the pane and host/menu.
 - **The menu has no stations**: confirm that `config.json` is in the folder shown by `herdr plugin config-dir herdr-radio`.
 - **Playing, but the state shows `stopped`**: the plugin only recognises the player it started, identified by the `--title=herdr-radio` argument. A mpv you started yourself is not recognised.
 - **Player status detection fails or is slow**: discovery is restricted to mpv/ffplay executables with the plugin's window-title marker, and external queries stop after 5 seconds. A `herdr-radio` string elsewhere in a command line is not enough to identify a player.

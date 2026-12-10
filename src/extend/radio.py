@@ -31,6 +31,9 @@ import unicodedata
 import urllib.parse
 import urllib.request
 
+# 이 파일을 직접 실행해도 core, extend 패키지를 찾도록 src 폴더를 import 경로에 넣는다.
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 def _grid_src():
     """링크된 herdr-dock-grid 의 src 폴더. herdr_api 를 import 하기 전이라 herdr plugin list 를 직접 읽는다."""
     herdr = os.environ.get("HERDR_BIN_PATH") or "herdr"
@@ -51,11 +54,16 @@ def _grid_src():
 grid_src = _grid_src()
 if grid_src is None:
     sys.exit("herdr-dock-grid 가 링크되어 있지 않습니다. 먼저 herdr plugin link <herdr-dock-grid 경로> 를 실행하세요.")
-sys.path.insert(0, grid_src)
+for folder in (grid_src, *(os.path.join(grid_src, name) for name in ("core", "extend", "dockgrid_core", "dockgrid_extend"))):
+    if os.path.isdir(folder):
+        sys.path.insert(0, folder)
 import dock_layout as dock
 import herdr_api
 RADIO_KEY = "herdr-radio"
-import i18n
+from core import i18n
+from core import search as core_search
+from core import stations as core_stations
+from core import texts as core_texts
 
 # Windows 에서 콘솔 프로그램(powershell, tasklist, taskkill)이 터미널 창을 띄우지 않게 한다.
 NO_WINDOW = {"creationflags": subprocess.CREATE_NO_WINDOW} if os.name == "nt" else {}
@@ -64,8 +72,9 @@ PLUGIN_ID = "herdr-radio"
 SOURCE = f"plugin:{PLUGIN_ID}"
 # feedbag 과 같은 공용 dock 을 쓴다. 맨 아래 고정은 feedbag 이 하고, 여기서는 자기 블록만 관리한다.
 DOCK_LABEL = "herdr-dock"
-# 도크 블록이 3개일 때 빈 4번째 칸에 띄우는 소개 pane 의 이름 (정의는 intro.py 에 있다)
+# 도크 블록이 3개일 때 빈 4번째 칸에 띄우는 소개 pane 의 이름 (정의는 herdr-dock-grid 의 dockgrid_extend/intro.py 에 있다)
 INTRO_LABEL = "herdr-dock-intro"
+# 소개 상자는 herdr-dock-grid 의 공용 파일 하나만 쓴다 (plugin 마다 복사하지 않는다).
 INTRO_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "intro.py")
 AGENT_ID = "radio"
 DISPLAY_AGENT = "radio"
@@ -165,23 +174,6 @@ class State:
 # ---------------------------------------------------------------- 설정 / 방송 목록
 
 
-def clean_stations(items):
-    """{"name", "url", "country"} 목록을 고른다. 빈 url 은 건너뛰고, name 이 없으면 url 을 쓴다."""
-    stations = []
-    for item in items if isinstance(items, list) else []:
-        if not isinstance(item, dict):
-            continue
-        url = item.get("url")
-        if not isinstance(url, str) or not url.strip():
-            continue
-        name = item.get("name")
-        name = name.strip() if isinstance(name, str) and name.strip() else url.strip()
-        country = item.get("country")
-        country = country.strip() if isinstance(country, str) else ""
-        stations.append({"name": name, "url": url.strip(), "country": country})
-    return stations
-
-
 def read_config():
     path = os.path.join(config_dir_path(), "config.json")
     try:
@@ -195,10 +187,12 @@ def read_config():
 def load_stations():
     """config.json 의 stations 를 읽는다. 항목은 {"name": ..., "url": ...} 이다."""
     # 형식이 틀린 부분(목록이 아닌 stations, 문자열 항목 등)은 건너뛰고 나머지만 쓴다.
-    return clean_stations(read_config().get("stations"))
+    return core_stations.clean_stations(read_config().get("stations"))
 
 
-GENRES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "genres.json")
+# 이 파일은 extend 안에 있으므로 src 폴더는 두 단계 위다.
+SRC_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GENRES_PATH = os.path.join(SRC_DIR, "genres.json")
 
 
 def load_genres():
@@ -211,15 +205,7 @@ def load_genres():
                 genres = json.load(file).get("genres")
         except (OSError, ValueError, AttributeError):
             genres = []
-    result = []
-    for genre in genres if isinstance(genres, list) else []:
-        if not isinstance(genre, dict):
-            continue
-        stations = clean_stations(genre.get("stations"))
-        name = genre.get("name")
-        if stations and isinstance(name, str) and name.strip():
-            result.append({"name": name.strip(), "stations": stations})
-    return result
+    return core_stations.normalize_genres(genres)
 
 
 # ---------------------------------------------------------------- Radio Browser
@@ -240,9 +226,7 @@ last_good_host = None  # 마지막으로 응답한 호스트. 메모리에만 �
 
 def host_order():
     """마지막으로 성공한 호스트를 먼저 두고, 나머지는 API_HOSTS 순서를 그대로 쓴다."""
-    if last_good_host in API_HOSTS:
-        return [last_good_host] + [host for host in API_HOSTS if host != last_good_host]
-    return list(API_HOSTS)
+    return core_search.host_order(last_good_host, API_HOSTS)
 
 
 def api_get(path, params):
@@ -268,29 +252,8 @@ def api_get(path, params):
 
 
 def search(keyword, limit=10):
-    stations = api_get(
-        "/json/stations/search",
-        {
-            "name": keyword,
-            "limit": limit,
-            "hidebroken": "true",
-            "order": "clickcount",
-            "reverse": "true",
-        },
-    )
-    results = []
-    for station in stations:
-        url = station.get("url_resolved") or station.get("url") or ""
-        if not url:
-            continue
-        results.append(
-            {
-                "name": (station.get("name") or "").strip(),
-                "country": station.get("country") or "",
-                "url": url,
-            }
-        )
-    return results
+    stations = api_get("/json/stations/search", core_search.search_params(keyword, limit))
+    return core_search.parse_results(stations)
 
 
 SEARCH_CACHE_SECONDS = 600  # 같은 키워드는 10분 동안 저장된 결과를 쓴다
@@ -306,14 +269,13 @@ def cached_search(state_dir, keyword, limit=10):
     except (OSError, ValueError):
         cache = {}
     now = time.time()
-    key = f"{limit}:{keyword.strip().lower()}"
+    key = core_search.cache_key(keyword, limit)
     entry = cache.get(key) if isinstance(cache, dict) else None
-    if isinstance(entry, dict) and now - entry.get("at", 0) < SEARCH_CACHE_SECONDS:
+    if core_search.is_fresh(entry, now, SEARCH_CACHE_SECONDS):
         return entry.get("results", [])
     results = search(keyword, limit)
     # 기간이 지난 항목은 같이 지워서 파일이 계속 커지지 않게 한다.
-    cache = {k: v for k, v in (cache if isinstance(cache, dict) else {}).items()
-             if isinstance(v, dict) and now - v.get("at", 0) < SEARCH_CACHE_SECONDS}
+    cache = core_search.prune(cache, now, SEARCH_CACHE_SECONDS)
     cache[key] = {"at": now, "results": results}
     try:
         with open(path, "w", encoding="utf-8") as file:
@@ -625,7 +587,7 @@ def cmd_ensure(args):
 
 
 def menu_command(state_dir, config_dir, pane_id):
-    script = os.path.abspath(__file__)
+    script = os.path.abspath(__file__)  # 메뉴 프로세스는 이 진입점(src/extend/radio.py)으로 띄운다 (bat 과 매니페스트의 실행 경로)
     command = [sys.executable, "-X", "utf8", script, "menu", "--state", state_dir, "--pane", pane_id]
     if config_dir:
         command += ["--config", config_dir]
@@ -814,11 +776,8 @@ def step_list(current):
     """next/prev 가 돌 목록. 지금 방송이 config.json 에 있으면 config.json, 추천 장르에 있으면 그 장르."""
     stations = load_stations()
     url = current.get("url") if current else None
-    if url and url not in (s["url"] for s in stations):
-        for genre in load_genres():
-            if any(s["url"] == url for s in genre["stations"]):
-                return genre["stations"]
-    return stations
+    genres = load_genres() if url and url not in (s["url"] for s in stations) else []
+    return core_stations.step_source(stations, genres, url)
 
 
 def cmd_step(args, delta):
@@ -829,10 +788,7 @@ def cmd_step(args, delta):
         print(i18n.t("msg.step_none"))
         return 1
     urls = [s["url"] for s in stations]
-    if current and current.get("url") in urls:
-        index = (urls.index(current["url"]) + delta) % len(stations)
-    else:
-        index = 0 if delta > 0 else len(stations) - 1
+    index = core_stations.pick_step_index(urls, current.get("url") if current else None, delta)
     return 0 if play_and_report(args, stations[index]) else 1
 
 
@@ -991,8 +947,15 @@ def station_menu(args, title, options, can_save, color=""):
         choice = read_line_animated(draw)
         if choice in ("", "b"):
             return
+        if choice == QUIT_CHOICE:
+            if input(i18n.t("quit.confirm") + " ").strip().lower() == "y":
+                raise KeyboardInterrupt  # 메인 목록과 같다: y 면 메뉴를 끝낸다
+            continue
         if choice == HELP_CHOICE:
-            help_open = not help_open
+            help_open = True  # Ctrl+H 는 연다. 닫기는 Esc
+            continue
+        if choice == ESC_CHOICE:
+            help_open = False  # Esc 는 열린 도움말만 닫는다
             continue
         if choice == "s":
             print(i18n.t("msg.stopped") if stop(state) else i18n.t("msg.not_playing"))

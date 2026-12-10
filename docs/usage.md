@@ -24,7 +24,7 @@ The dock code comes from the linked `herdr-dock-grid`, so link it too. Without i
   - macOS: `brew install mpv`
   - Linux: install `mpv` with your package manager
 
-If Python is not on PATH, the plugin will not run. Check with `python --version`. The herdr server inherits PATH at startup, so restart it after changing PATH.
+If Python is not on PATH, the plugin will not run. On Windows, check with `python --version`; on Linux and macOS, check with `python3 --version` (the plugin uses that command there). The herdr server inherits PATH at startup, so restart it after changing PATH.
 
 On Windows, if the menu cannot find either player, it displays an `i` prompt. Pressing it runs `winget install shinchiro.mpv` in the pane. Close and reopen the menu when the installation finishes so the player is detected.
 

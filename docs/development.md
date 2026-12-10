@@ -12,12 +12,17 @@ herdr-radio/
 ├── .gitattributes               줄바꿈 정규화 (LF)
 ├── docs/                        사용법, 문제 해결, 구조, 개발, 할 일
 ├── src/
-│   ├── radio.py                 명령(ensure, host, start, stop, menu, status, play)과 host 루프, Radio Browser 검색, 재생
+│   ├── core/                    화면과 무관한 순수 로직과 번역 조회
+│   │   ├── i18n.py              언어 결정과 t(key, **values)
+│   │   ├── texts.py             언어 코드 정리와 문장 조회
+│   │   ├── search.py            Radio Browser 검색 인자, 결과 정리, 캐시 신선도, 호스트 순서
+│   │   └── stations.py          방송 목록 정리, 장르 정리, 다음·이전 방송 고르기
+│   ├── extend/                  진입점과 화면, 키 입력, 외부 호출
+│   │   ├── radio.py             진입점: 명령(ensure, host, start, stop, menu, status, play), host 루프, 재생, 검색 호출
+│   │   └── intro.py             herdr-dock 의 소개 상자 (플러그인 자체 파일)
 │   ├── genres.json              메뉴의 장르별 추천 방송 (config.json의 genres가 있으면 그것을 씀)
-│   ├── i18n.py                  언어 결정과 t(key, **values)
 │   └── locales/<언어>.json      화면 문구 (en, ko, ru, fr, es, de, ja)
-├── tests/
-│   └── test_radio.py             설정, pane 존재/선택, 제한된 플레이어 탐색, 검색 캐시 등의 unittest
+├── tests/                       unittest 테스트 (test_radio, test_host_order, test_search_errors, test_user_agent)
 ```
 
 `tests/test_radio.py`에는 방송국 설정 처리, 실제 pane 존재 확인과 pane 선택, 실행 파일·표식으로 제한한 플레이어 식별, 외부 명령 5초 제한, 검색 캐시 유효 기간 테스트가 있습니다. 실행하려면 플러그인 폴더에서 다음 명령을 사용합니다.
@@ -33,21 +38,23 @@ python -m unittest discover -s tests
 1. 플러그인 폴더에서 문법을 먼저 확인합니다. Windows는 `python`, Linux/macOS는 `python3`을 씁니다.
 
    ```sh
-   python -X utf8 -m py_compile src/radio.py src/i18n.py
+   python -X utf8 -m py_compile src/extend/radio.py src/core/i18n.py
    ```
 
 2. 메뉴를 직접 띄워 봅니다. herdr 안의 pane에서 실행해야 herdr CLI가 응답합니다.
 
    ```sh
-   python -X utf8 src/radio.py menu
+   # Windows: python / Linux, macOS: python3
+   python -X utf8 src/extend/radio.py menu
    ```
 
 3. 재생, 정지, 상태를 확인합니다.
 
    ```sh
-   python -X utf8 src/radio.py play 1
-   python -X utf8 src/radio.py status
-   python -X utf8 src/radio.py stop
+   # Windows: python / Linux, macOS: python3
+   python -X utf8 src/extend/radio.py play 1
+   python -X utf8 src/extend/radio.py status
+   python -X utf8 src/extend/radio.py stop
    ```
 
 ## 문구를 추가하거나 바꿀 때
@@ -68,7 +75,7 @@ python -m unittest discover -s tests
 새 액션을 추가하면 다음도 함께 고칩니다.
 
 1. `herdr-plugin.toml`에 Windows(`-windows` id)와 Linux/macOS 항목을 함께 추가합니다. herdr는 액션 id 중복을 허용하지 않습니다.
-2. `src/radio.py`의 명령 분기를 추가합니다.
+2. `src/extend/radio.py`의 명령 분기를 추가합니다.
 3. `docs/usage.md`와 `docs/usage.ko.md`의 액션 표를 고칩니다.
 
 ## 문서 맞추기
