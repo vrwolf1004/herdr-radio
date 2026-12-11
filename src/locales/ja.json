@@ -39,5 +39,6 @@
   "intro.item.timekit": "時刻・世界時計・カウンター・タイマー",
   "intro.item.radio": "サイドバーのインターネットラジオ（mpv が必要）",
   "intro.item.talk": "他の PC の人とチャット、サーバー不要",
-  "intro.footer": "\"vrwolf1004\" で検索すると、他の herdr プラグインも見られます。"
+  "intro.footer": "\"vrwolf1004\" で検索すると、他の herdr プラグインも見られます。",
+  "msg.save_failed": "放送を保存できません。config.json は変更していません: {error}"
 }

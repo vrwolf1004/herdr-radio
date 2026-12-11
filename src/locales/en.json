@@ -39,5 +39,6 @@
   "intro.item.timekit": "Time, world clocks, counter and timer",
   "intro.item.radio": "Internet radio in the sidebar (mpv required)",
   "intro.item.talk": "Chat with people on other PCs, no server needed",
-  "intro.footer": "Search \"vrwolf1004\" for more herdr plugins."
+  "intro.footer": "Search \"vrwolf1004\" for more herdr plugins.",
+  "msg.save_failed": "Cannot save station, config.json was not changed: {error}"
 }

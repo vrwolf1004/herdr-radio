@@ -39,5 +39,6 @@
   "intro.item.timekit": "Uhrzeit, Weltzeituhren, Zähler und Timer",
   "intro.item.radio": "Internetradio in der Seitenleiste (mpv erforderlich)",
   "intro.item.talk": "Chat mit Leuten auf anderen PCs, kein Server nötig",
-  "intro.footer": "Suche nach \"vrwolf1004\" für weitere herdr-Erweiterungen."
+  "intro.footer": "Suche nach \"vrwolf1004\" für weitere herdr-Erweiterungen.",
+  "msg.save_failed": "Sender kann nicht gespeichert werden, config.json wurde nicht geändert: {error}"
 }

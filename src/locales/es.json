@@ -39,5 +39,6 @@
   "intro.item.timekit": "Hora, relojes del mundo, contador y temporizador",
   "intro.item.radio": "Radio por internet en la barra lateral (requiere mpv)",
   "intro.item.talk": "Chatea con personas de otros PC, sin servidor",
-  "intro.footer": "Busca \"vrwolf1004\" para más complementos de herdr."
+  "intro.footer": "Busca \"vrwolf1004\" para más complementos de herdr.",
+  "msg.save_failed": "No se puede guardar la emisora, config.json no se ha cambiado: {error}"
 }

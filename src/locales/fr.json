@@ -39,5 +39,6 @@
   "intro.item.timekit": "Heure, horloges mondiales, compteur et minuteur",
   "intro.item.radio": "Radio internet dans la barre latérale (mpv requis)",
   "intro.item.talk": "Discuter avec d'autres PC, sans serveur",
-  "intro.footer": "Recherchez \"vrwolf1004\" pour d'autres extensions herdr."
+  "intro.footer": "Recherchez \"vrwolf1004\" pour d'autres extensions herdr.",
+  "msg.save_failed": "Impossible d'enregistrer la station, config.json n'a pas été modifié : {error}"
 }
