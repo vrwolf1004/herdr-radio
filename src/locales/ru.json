@@ -33,5 +33,12 @@
   "msg.player_already": "mpv или ffplay уже установлен.",
   "msg.player_installed": "Установлено. Закройте и снова откройте эту панель меню, чтобы mpv нашёлся.",
   "msg.player_install_fail": "Не удалось установить. Проверьте вывод выше или выполните вручную: winget install shinchiro.mpv",
-  "msg.winget_missing": "winget не найден. Установите mpv вручную: https://mpv.io/installation/"
+  "msg.winget_missing": "winget не найден. Установите mpv вручную: https://mpv.io/installation/",
+  "msg.volume": "громкость: {level}",
+  "intro.title": "🐺  плагины herdr  🌕",
+  "intro.item.timekit": "Время, мировые часы, счётчик и таймер",
+  "intro.item.radio": "Интернет-радио на боковой панели (нужен mpv)",
+  "intro.item.talk": "Чат с людьми на других ПК, сервер не нужен",
+  "intro.footer": "Ищите \"vrwolf1004\", чтобы найти другие плагины herdr.",
+  "msg.save_failed": "Не удалось сохранить станцию, config.json не изменён: {error}"
 }

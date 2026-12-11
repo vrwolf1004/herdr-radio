@@ -1,5 +1,17 @@
 # TODO
 
+## 결정 필요 (2026-12-11)
+
+- [x] **0바이트 config.json 을 거부하는 동작이 의도인지 (결정: (b) 채택, 2026-12-11)**
+  - 결정: 0바이트(또는 공백만 있는) config.json 은 빈 객체로 보고 저장합니다. 잃을 설정이 없으므로 거부하지 않습니다. 그 밖의 JSON 오류는 기존대로 `ConfigRefused` 로 거부합니다.
+  - 적용: `save_station` (`src/extend/radio.py:780` 근처, 읽기 블록의 `text.strip()` 분기).
+  - 테스트: `SaveStationTest.test_empty_file_is_treated_as_empty_config`, `test_whitespace_only_file_is_treated_as_empty_config`, 기존 `test_refuses_broken_json_and_leaves_file_unchanged` (`tests/test_config_save_and_mpv.py`).
+
+- [ ] **Windows 실제 mpv 에서 응답 대기 시간 제한 확인**
+  - 코드와 모의 파이프 테스트는 끝났습니다 (아래 "Windows 에서 mpv 응답 대기" 항목). 실제 mpv 확인은 아직입니다.
+  - 확인 방법: mpv 를 띄운 뒤 `SuspendThread` 로 멈추고, `python src/extend/radio.py volume-up` 의 실행 시간을 잽니다. 2초 안에 끝나고 `None` 처리로 메시지가 나와야 합니다.
+
+## 버그 (확인 필요)
 개선할 점 목록입니다. 위에 있을수록 먼저 할 일입니다. 코드를 읽어 찾은 항목이라 실행으로 확인하지 않은 것은 "확인 필요"로 표시했습니다.
 
 ## 버그 (확인 필요)
@@ -54,6 +66,19 @@
 - [x] **radio 블록이 맨 아래에 있지 않을 때**: feedbag이 없으면 `keep_at_bottom`만 믿어야 합니다. feedbag todo의 "다른 블록만 있을 때 순서"와 같은 문제입니다.
   - 처리: radio 워커가 5초마다 `keep_at_bottom`을 호출합니다. dock을 맨 위로 옮긴 뒤 8초 만에 맨 아래로 돌아오는 것을 확인했습니다.
 
+- [ ] **2x2 배치 공용화 (현재 상태 정리, 동작 변경 없음)**
+  - 중복 위치: `ensure_intro` (`src/extend/radio.py:526`), `keep_at_bottom` (`src/extend/radio.py:555`), `workspace_panes` (`src/extend/radio.py:521`).
+  - `grid_split` 은 복사본이 아니다. radio 는 `dock.grid_split` 을 호출한다 (`src/extend/radio.py:538`, 원본 `herdr-dock-grid/src/dockgrid_core/dock_layout.py:420`).
+  - 원본과 다른 점:
+    - `ensure_intro` 는 sidebar 칸을 거르지 않는다 (`radio.py:527`). timekit·simple-git·feedbag 은 `is_sidebar` 로 거른다 (`timekit.py:321`, `dock.py:354`, `feedbag.py:171`). radio 에는 `is_sidebar` 함수가 없다.
+    - `keep_at_bottom` 은 `request` 실패를 잡지 않고 그대로 던지며 반환값이 없다 (`radio.py:556-560`). timekit 은 bool 을 반환하고 (`timekit.py:347`), simple-git 과 feedbag 은 실패를 무시한다 (`dock.py:385`).
+    - `dock_layout.grid_split` 은 `split` 에 `--no-focus` 가 없다 (`dock_layout.py:439`). stockpulse 의 로컬 복사본은 있다 (`stockpulse.py:133`). 공용화하면 포커스 동작이 바뀐다.
+  - 공용화 시 주의점:
+    - `is_sidebar` 필터를 radio 에 추가하면 빈 칸 판단과 블록 수 판단이 바뀐다. sidebar 가 있는 workspace 에서 확인한 뒤 맞춘다.
+    - `keep_at_bottom` 예외 처리를 맞추면 5초 주기 워커(`radio.py:657`) 동작이 바뀐다. 실패가 던져지던 것이 조용히 무시되는 방향이 되는지 정한다.
+    - `--no-focus` 를 공용에 넣을지 정하기 전에는 radio 호출 결과(포커스 이동)를 실행으로 확인한다. 확인 필요.
+  - 근거 목록: 위 파일:줄은 2026-12-11 확인. 실행 확인은 하지 않았다.
+
 ## 테스트
 
 - [ ] **저장 PID의 프로세스 재사용 방지 (확인 필요)**
@@ -74,21 +99,26 @@
 
 코드를 읽어 찾은 항목입니다. "확인됨"은 코드에서 직접 본 내용이고, "확인 필요"는 실행해 보지 않은 추정입니다. 위에 있을수록 먼저 할 일입니다.
 
-- [ ] **방송 저장이 config.json 을 덮어씀 (확인됨)**: `save_station` (`src/extend/radio.py:781`)
+- [x] **방송 저장이 config.json 을 덮어씀 (확인됨)**: `save_station` (`src/extend/radio.py:780`)
   - `stations` 가 목록이 아니면 `data` 를 `{"stations": []}` 로 바꿔서, `genres` 만 있는 config.json 에 방송을 저장하면 장르 설정이 사라집니다.
   - JSON 이 깨져 있으면 `data = {}` 로 바꿔 파일 전체를 새로 씁니다. 사용자가 쉼표 하나만 고치면 되는 파일을 날립니다.
   - 고칠 방향: 기존 dict 를 그대로 두고 `stations` 만 고칩니다. 파일을 읽지 못하면 저장을 거부하고 메시지를 보입니다. 쓸 때는 `State.write` 처럼 임시 파일을 거쳐 바꿉니다.
-  - 확인: `genres` 만 있는 config.json 과 깨진 config.json 으로 `a 1` 을 실행해 파일 내용을 비교. 테스트는 아직 없습니다.
+  - 확인: 테스트 `SaveStationTest` (`tests/test_config_save_and_mpv.py`) 로 확인했습니다. 실제 `a 1` 실행으로 파일 내용을 비교하는 확인은 아직 안 했습니다.
+  - 처리 (2026-12-11): 파일을 읽지 못하면(JSON 오류, 권한 등) `ConfigRefused` 로 저장을 거부하고 `msg.save_failed` 메시지를 보입니다. 파일이 없을 때만 새로 만듭니다. 다른 키(genres 등)는 그대로 둡니다. 쓰기는 같은 폴더의 임시 파일을 `os.replace` 로 바꿉니다 (`write_json_atomic`).
+  - 테스트: `tests/test_config_save_and_mpv.py` 의 `SaveStationTest` (깨진 JSON 거부, 다른 키 보존, stations 가 목록이 아닐 때 거부, 임시 파일 정리, 실패 시 원본 유지).
 
 - [ ] **검색 응답이 목록이 아니면 메뉴가 종료될 수 있음 (확인 필요)**: `search` (`src/extend/radio.py:257`). JSON 이 아닌 응답은 위 "검색 응답 오류가 메뉴를 멈춤" 항목에서 처리했고, 이 항목은 JSON 이지만 목록이 아닌 경우만 다룹니다.
   - 응답이 JSON 이지만 목록이 아니면(예: `{"error": ...}`) `for station in stations` 가 문자열 키를 돌고 `station.get` 에서 `AttributeError` 가 납니다. `search_and_pick` 은 `RuntimeError` 만 잡으므로 pane 이 끝납니다.
   - 고칠 방향: `isinstance(stations, list)` 를 확인해 아니면 `RuntimeError` 로 바꿉니다.
   - 확인: `api_get` 을 가짜 dict 응답으로 바꾸고 `k` 검색을 실행. `tests/test_search_errors.py` 에 같은 경우를 추가합니다.
 
-- [ ] **Windows 에서 mpv 응답 대기에 시간 제한이 없음 (확인 필요)**: `send_mpv` (`src/extend/radio.py:453`)
+- [ ] **Windows 에서 mpv 응답 대기에 시간 제한이 없음 (확인 필요)**: `send_mpv` (`src/extend/radio.py:447`)
   - Unix 는 소켓에 2초 제한이 있지만, Windows 파이프 경로는 `readline()` 이 무한정 기다립니다. mpv 가 멈추면 `volume-up` 액션이 끝나지 않습니다.
   - 고칠 방향: 읽기를 스레드에서 하고 2초 뒤에는 `None` 을 돌려줍니다. 또는 파이프를 overlapped 로 엽니다.
   - 확인: mpv 를 `SuspendThread` 등으로 멈춘 뒤 `volume-up` 실행 시간을 잽니다.
+  - 테스트: `tests/test_config_save_and_mpv.py` 의 `WindowsMpvTimeoutTest` 4건 (모의 파이프 `FakePipe`, 0.1초 안에 `None`). 실제 mpv 확인은 위 "결정 필요" 절의 미확인 항목입니다.
+  - 처리 (2026-12-11): Windows 파이프 읽기를 `read_line_with_timeout` 스레드에 넣고 `MPV_REPLY_SECONDS`(2초) 뒤 `None` 을 돌려줍니다. Unix 소켓도 같은 2초 제한을 씁니다. 시간이 지나 남은 읽기 스레드는 데몬이라 프로세스 종료를 막지 않습니다.
+  - 확인 필요: 실제 mpv 를 멈춘 상태에서 `volume-up` 시간을 재지 않았습니다. 시간 초과 뒤 파이프 핸들을 닫을 때 Windows 에서 블록되지 않는지도 실행으로 보지 않았습니다. 테스트는 모의 파이프(`FakePipe`)로만 확인했습니다.
 
 - [ ] **host 스레드가 끝나면 두 번째 메뉴가 같은 pane 에 뜰 수 있음 (확인 필요)**: `Host.run` (`src/extend/radio.py:696`), `cmd_ensure` (`src/extend/radio.py:604`)
   - herdr 소켓 실패가 10번 쌓이면 host 스레드가 끝나고 heartbeat 가 지워집니다. 메뉴 프로세스는 계속 살아 있습니다.

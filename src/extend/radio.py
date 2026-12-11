@@ -425,18 +425,38 @@ def ipc_address(state):
     return state.path("mpv.sock")
 
 
+MPV_REPLY_SECONDS = 2  # Unix 소켓과 Windows 파이프가 같이 쓰는 응답 대기 시간
+
+
+def read_line_with_timeout(pipe, seconds):
+    """Windows 파이프는 시간 제한을 걸 수 없어 스레드에서 한 줄을 읽는다. 시간이 지나면 None (읽던 스레드는 남는다)."""
+    result = {}
+
+    def read():
+        try:
+            result["line"] = pipe.readline()
+        except OSError:
+            pass
+
+    reader = threading.Thread(target=read, daemon=True)
+    reader.start()
+    reader.join(seconds)
+    return None if reader.is_alive() else result.get("line")
+
+
 def send_mpv(state, command):
-    """mpv 에 JSON 명령을 보내고 응답을 돌려준다. 실행 중인 mpv 가 없으면 None."""
+    """mpv 에 JSON 명령을 보내고 응답을 돌려준다. 실행 중인 mpv 가 없거나 응답이 늦으면 None."""
     message = (json.dumps({"command": command}) + "\n").encode("utf-8")
     address = ipc_address(state)
     try:
         if os.name == "nt":
             with open(address, "r+b", buffering=0) as pipe:
                 pipe.write(message)
-                return json.loads(pipe.readline().decode("utf-8") or "{}")
+                line = read_line_with_timeout(pipe, MPV_REPLY_SECONDS)
+                return None if line is None else json.loads(line.decode("utf-8") or "{}")
         import socket
         client = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        client.settimeout(2)
+        client.settimeout(MPV_REPLY_SECONDS)
         try:
             client.connect(address)
             client.sendall(message)
@@ -456,7 +476,7 @@ def cmd_volume(args, delta):
         return 1
     level = send_mpv(state, ["get_property", "volume"])
     if level and level.get("data") is not None:
-        print(f"volume: {int(level['data'])}")
+        print(i18n.t("msg.volume", level=int(level['data'])))
     return 0
 
 
@@ -753,23 +773,50 @@ def play_and_report(args, station):
     return True
 
 
+class ConfigRefused(ValueError):
+    """config.json 을 안전하게 고칠 수 없어 저장을 거부한다. 파일은 그대로 둔다."""
+
+
 def save_station(station):
-    """검색한 방송을 config.json 의 stations 에 추가한다. 이미 있으면 False."""
-    os.makedirs(config_dir_path(), exist_ok=True)
-    path = os.path.join(config_dir_path(), "config.json")
+    """검색한 방송을 config.json 의 stations 에 추가한다. 이미 있으면 False.
+    파일이 없으면 새로 만들고, 있는데 읽지 못하면(JSON 오류, 권한 등) ConfigRefused 를 던지고 덮어쓰지 않는다. 다른 키는 그대로 둔다."""
+    directory = config_dir_path()
+    path = os.path.join(directory, "config.json")
+    os.makedirs(directory, exist_ok=True)
     try:
         with open(path, encoding="utf-8") as file:
-            data = json.load(file)
-    except (OSError, ValueError):
+            text = file.read()
+        # 0바이트(또는 공백만 있는) 파일은 잃을 설정이 없으므로 빈 객체로 본다. 그 밖의 JSON 오류는 거부한다.
+        data = json.loads(text) if text.strip() else {}
+    except FileNotFoundError:
         data = {}
-    if not isinstance(data, dict) or not isinstance(data.get("stations"), list):
-        data = {"stations": []}
-    if any(isinstance(item, dict) and item.get("url") == station["url"] for item in data["stations"]):
+    except (OSError, ValueError) as error:
+        raise ConfigRefused(f"{path}: {error}") from error
+    if not isinstance(data, dict):
+        raise ConfigRefused(f"{path}: top-level value is not an object")
+    stations = data.setdefault("stations", [])
+    if not isinstance(stations, list):
+        raise ConfigRefused(f"{path}: \"stations\" is not a list")
+    if any(isinstance(item, dict) and item.get("url") == station["url"] for item in stations):
         return False
-    data["stations"].append({"name": station["name"], "url": station["url"]})
-    with open(path, "w", encoding="utf-8") as file:
-        json.dump(data, file, ensure_ascii=False, indent=2)
+    stations.append({"name": station["name"], "url": station["url"]})
+    write_json_atomic(path, data)
     return True
+
+
+def write_json_atomic(path, data):
+    """같은 폴더의 임시 파일에 쓴 뒤 바꿔 끼운다. 쓰는 도중 멈춰도 원래 파일은 남는다."""
+    fd, temp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".config-", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            json.dump(data, file, ensure_ascii=False, indent=2)
+        os.replace(temp, path)
+    except BaseException:
+        try:
+            os.remove(temp)
+        except OSError:
+            pass
+        raise
 
 
 def step_list(current):
@@ -916,7 +963,11 @@ def pick_station(args, options, picked, can_save=True):
         number = int(picked[2:].strip())
         if 1 <= number <= len(options):
             station = options[number - 1]
-            saved = save_station(station)
+            try:
+                saved = save_station(station)
+            except (OSError, ValueError) as error:
+                print(i18n.t("msg.save_failed", error=error))
+                return True
             print(i18n.t("msg.saved" if saved else "msg.exists", name=station["name"]))
             return True
         return False

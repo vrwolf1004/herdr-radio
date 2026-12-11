@@ -33,5 +33,12 @@
   "msg.player_already": "mpv 또는 ffplay가 이미 설치되어 있습니다.",
   "msg.player_installed": "설치했습니다. 이 목록 pane 을 닫고 다시 열어야 mpv 를 찾습니다.",
   "msg.player_install_fail": "설치하지 못했습니다. 위 메시지를 확인하거나 직접 실행하세요: winget install shinchiro.mpv",
-  "msg.winget_missing": "winget 을 찾을 수 없습니다. mpv 를 직접 설치하세요: https://mpv.io/installation/"
+  "msg.winget_missing": "winget 을 찾을 수 없습니다. mpv 를 직접 설치하세요: https://mpv.io/installation/",
+  "msg.volume": "볼륨: {level}",
+  "intro.title": "🐺  herdr 플러그인  🌕",
+  "intro.item.timekit": "시간, 세계 시계, 카운터, 타이머",
+  "intro.item.radio": "사이드바의 인터넷 라디오 (mpv 필요)",
+  "intro.item.talk": "다른 PC 의 사람과 채팅, 서버 필요 없음",
+  "intro.footer": "\"vrwolf1004\" 를 검색하면 herdr 플러그인을 더 볼 수 있습니다.",
+  "msg.save_failed": "방송을 저장할 수 없습니다. config.json 은 바꾸지 않았습니다: {error}"
 }
