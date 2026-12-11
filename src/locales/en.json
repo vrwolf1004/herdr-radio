@@ -33,5 +33,11 @@
   "msg.player_already": "mpv or ffplay is already installed.",
   "msg.player_installed": "Installed. Close and reopen this menu pane so mpv is found.",
   "msg.player_install_fail": "Install failed. Check the output above or run: winget install shinchiro.mpv",
-  "msg.winget_missing": "winget not found. Install mpv manually: https://mpv.io/installation/"
+  "msg.winget_missing": "winget not found. Install mpv manually: https://mpv.io/installation/",
+  "msg.volume": "volume: {level}",
+  "intro.title": "🐺  herdr plugins  🌕",
+  "intro.item.timekit": "Time, world clocks, counter and timer",
+  "intro.item.radio": "Internet radio in the sidebar (mpv required)",
+  "intro.item.talk": "Chat with people on other PCs, no server needed",
+  "intro.footer": "Search \"vrwolf1004\" for more herdr plugins."
 }

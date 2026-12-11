@@ -456,7 +456,7 @@ def cmd_volume(args, delta):
         return 1
     level = send_mpv(state, ["get_property", "volume"])
     if level and level.get("data") is not None:
-        print(f"volume: {int(level['data'])}")
+        print(i18n.t("msg.volume", level=int(level['data'])))
     return 0
 
 

@@ -33,5 +33,11 @@
   "msg.player_already": "mpv または ffplay は既にインストールされています。",
   "msg.player_installed": "インストールしました。このメニュー pane を閉じて開き直すと mpv が見つかります。",
   "msg.player_install_fail": "インストールに失敗しました。上のメッセージを確認するか、次を実行してください: winget install shinchiro.mpv",
-  "msg.winget_missing": "winget が見つかりません。mpv を手動でインストールしてください: https://mpv.io/installation/"
+  "msg.winget_missing": "winget が見つかりません。mpv を手動でインストールしてください: https://mpv.io/installation/",
+  "msg.volume": "音量: {level}",
+  "intro.title": "🐺  herdr プラグイン  🌕",
+  "intro.item.timekit": "時刻・世界時計・カウンター・タイマー",
+  "intro.item.radio": "サイドバーのインターネットラジオ（mpv が必要）",
+  "intro.item.talk": "他の PC の人とチャット、サーバー不要",
+  "intro.footer": "\"vrwolf1004\" で検索すると、他の herdr プラグインも見られます。"
 }

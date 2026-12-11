@@ -54,6 +54,19 @@
 - [x] **radio 블록이 맨 아래에 있지 않을 때**: feedbag이 없으면 `keep_at_bottom`만 믿어야 합니다. feedbag todo의 "다른 블록만 있을 때 순서"와 같은 문제입니다.
   - 처리: radio 워커가 5초마다 `keep_at_bottom`을 호출합니다. dock을 맨 위로 옮긴 뒤 8초 만에 맨 아래로 돌아오는 것을 확인했습니다.
 
+- [ ] **2x2 배치 공용화 (현재 상태 정리, 동작 변경 없음)**
+  - 중복 위치: `ensure_intro` (`src/extend/radio.py:526`), `keep_at_bottom` (`src/extend/radio.py:555`), `workspace_panes` (`src/extend/radio.py:521`).
+  - `grid_split` 은 복사본이 아니다. radio 는 `dock.grid_split` 을 호출한다 (`src/extend/radio.py:538`, 원본 `herdr-dock-grid/src/dockgrid_core/dock_layout.py:420`).
+  - 원본과 다른 점:
+    - `ensure_intro` 는 sidebar 칸을 거르지 않는다 (`radio.py:527`). timekit·simple-git·feedbag 은 `is_sidebar` 로 거른다 (`timekit.py:321`, `dock.py:354`, `feedbag.py:171`). radio 에는 `is_sidebar` 함수가 없다.
+    - `keep_at_bottom` 은 `request` 실패를 잡지 않고 그대로 던지며 반환값이 없다 (`radio.py:556-560`). timekit 은 bool 을 반환하고 (`timekit.py:347`), simple-git 과 feedbag 은 실패를 무시한다 (`dock.py:385`).
+    - `dock_layout.grid_split` 은 `split` 에 `--no-focus` 가 없다 (`dock_layout.py:439`). stockpulse 의 로컬 복사본은 있다 (`stockpulse.py:133`). 공용화하면 포커스 동작이 바뀐다.
+  - 공용화 시 주의점:
+    - `is_sidebar` 필터를 radio 에 추가하면 빈 칸 판단과 블록 수 판단이 바뀐다. sidebar 가 있는 workspace 에서 확인한 뒤 맞춘다.
+    - `keep_at_bottom` 예외 처리를 맞추면 5초 주기 워커(`radio.py:657`) 동작이 바뀐다. 실패가 던져지던 것이 조용히 무시되는 방향이 되는지 정한다.
+    - `--no-focus` 를 공용에 넣을지 정하기 전에는 radio 호출 결과(포커스 이동)를 실행으로 확인한다. 확인 필요.
+  - 근거 목록: 위 파일:줄은 2026-12-11 확인. 실행 확인은 하지 않았다.
+
 ## 테스트
 
 - [ ] **저장 PID의 프로세스 재사용 방지 (확인 필요)**
